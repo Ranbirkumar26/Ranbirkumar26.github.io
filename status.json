@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-27T19:40:26Z",
+  "checked": "2026-12-28T06:06:32Z",
   "docqa": {
     "state": "access_gated",
     "label": "access gated"
@@ -9,7 +9,7 @@
     "label": "sleeping demo"
   },
   "craveconnect": {
-    "state": "sleeping",
-    "label": "sleeping demo"
+    "state": "public",
+    "label": "public demo"
   }
 }
