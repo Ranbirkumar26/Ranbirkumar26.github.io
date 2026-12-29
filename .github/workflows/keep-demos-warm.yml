@@ -47,8 +47,16 @@ jobs:
           }
           semanticache=$(check "https://trademarkia-api-trh5.onrender.com/docs")
           craveconnect=$(check "https://craveconnect.onrender.com/")
-          semanticache_state="sleeping"
-          semanticache_label="sleeping demo"
+          iamai_cms=$(check "https://iamai-cms-rk-700.netlify.app/")
+          # The 150s probe outlasts a Render cold start, so a failure here means
+          # the API is down rather than asleep.
+          if [ "$semanticache" = true ]; then
+            semanticache_state="public"
+            semanticache_label="public demo"
+          else
+            semanticache_state="offline"
+            semanticache_label="API offline"
+          fi
           if [ "$craveconnect" = true ]; then
             craveconnect_state="public"
             craveconnect_label="public demo"
@@ -56,10 +64,19 @@ jobs:
             craveconnect_state="sleeping"
             craveconnect_label="sleeping demo"
           fi
-          printf '{\n  "checked": "%s",\n  "docqa": {\n    "state": "access_gated",\n    "label": "access gated"\n  },\n  "semanticache": {\n    "state": "%s",\n    "label": "%s"\n  },\n  "craveconnect": {\n    "state": "%s",\n    "label": "%s"\n  }\n}\n' \
+          # Netlify has no cold start, so any failure means the site is offline.
+          if [ "$iamai_cms" = true ]; then
+            iamai_cms_state="public"
+            iamai_cms_label="live"
+          else
+            iamai_cms_state="offline"
+            iamai_cms_label="site offline"
+          fi
+          printf '{\n  "checked": "%s",\n  "docqa": {\n    "state": "access_gated",\n    "label": "access gated"\n  },\n  "semanticache": {\n    "state": "%s",\n    "label": "%s"\n  },\n  "craveconnect": {\n    "state": "%s",\n    "label": "%s"\n  },\n  "iamai_cms": {\n    "state": "%s",\n    "label": "%s"\n  }\n}\n' \
             "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             "$semanticache_state" "$semanticache_label" \
-            "$craveconnect_state" "$craveconnect_label" > status.json
+            "$craveconnect_state" "$craveconnect_label" \
+            "$iamai_cms_state" "$iamai_cms_label" > status.json
           cat status.json
       - name: Commit if the status changed
         run: |
