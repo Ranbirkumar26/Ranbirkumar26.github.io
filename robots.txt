@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://ranbirkumar26.github.io/sitemap.xml

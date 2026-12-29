@@ -1,0 +1,67 @@
+// Checks the built site. Run `npm run build` first.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { light, dark, pairs } from "../src/tokens.mjs";
+import { projects } from "../content/projects.mjs";
+
+const root = new URL("../", import.meta.url).pathname;
+const dist = `${root}dist/`;
+const walk = (d) => readdirSync(d).flatMap((f) => (statSync(d + f).isDirectory() ? walk(`${d}${f}/`) : [d + f]));
+const files = walk(dist);
+const pages = files.filter((f) => f.endsWith(".html"));
+const html = Object.fromEntries(pages.map((f) => [f.slice(dist.length), readFileSync(f, "utf8")]));
+const visible = (s) => s.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+test("the Experience section is word for word the original", () => {
+  const section = html["index.html"].match(/<section id="experience"[\s\S]*?<\/section>/)[0];
+  assert.equal(visible(section), readFileSync(`${root}test/fixtures/experience-original.txt`, "utf8").trim());
+});
+
+test("internal links, anchors and files all resolve", () => {
+  for (const [name, page] of Object.entries(html)) {
+    for (const [, url] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (/^(https?:|mailto:|tel:)/.test(url)) continue;
+      const [path, hash] = url.split("#");
+      const file = path === "" ? name : path === "/" ? "index.html" : path.slice(1) + (path.endsWith("/") ? "index.html" : "");
+      assert.ok(existsSync(dist + file), `${name} links to missing ${url}`);
+      if (hash) assert.ok(html[file].includes(`id="${hash}"`), `${name} links to missing anchor ${url}`);
+    }
+  }
+});
+
+test("every page has one h1, a title, a description, and images with alt text and size", () => {
+  for (const [name, page] of Object.entries(html)) {
+    assert.equal(page.match(/<h1[ >]/g)?.length, 1, name);
+    assert.match(page, /<title>[^<]{10,}<\/title>/);
+    assert.match(page, /name="description" content="[^"]{10,}"/);
+    for (const [img] of page.matchAll(/<img[^>]+>/g)) {
+      assert.match(img, /alt="[^"]{10,}"/);
+      assert.match(img, /width="\d+" height="\d+"/);
+    }
+  }
+  assert.equal(pages.length, projects.length + 2);
+});
+
+test("retired content is gone and nothing private is published", () => {
+  for (const f of files.map((x) => x.slice(dist.length))) {
+    assert.doesNotMatch(f, /video|\.mp4|\.xlsx|\.env|\.mjs$|knowledge/i);
+    if (/\.(html|js|css|xml|txt|json)$/.test(f)) assert.doesNotMatch(readFileSync(dist + f, "utf8"), /video-resume|TerraView|Reality360|sk-[A-Za-z0-9]{20}/, f);
+  }
+});
+
+test("copy has no em dashes or emojis", () => {
+  for (const [name, page] of Object.entries(html)) assert.doesNotMatch(visible(page), /\u2014|\p{Extended_Pictographic}/u, name);
+});
+
+test("both themes meet WCAG AA", () => {
+  const channel = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const lum = (h) => [1, 3, 5].reduce((n, at, i) => n + channel(parseInt(h.slice(at, at + 2), 16) / 255) * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const [theme, t] of Object.entries({ light, dark })) {
+    for (const [f, b, min] of pairs) {
+      const [hi, lo] = [lum(t[f]), lum(t[b])].sort((x, y) => y - x);
+      const ratio = (hi + 0.05) / (lo + 0.05);
+      assert.ok(ratio >= min, `${theme}: ${f} on ${b} is ${ratio.toFixed(2)}, needs ${min}`);
+    }
+  }
+});
