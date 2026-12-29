@@ -1087,7 +1087,9 @@
     .then(function (status) {
       if (!status) return;
       var checkedAt = status.checked ? Date.parse(status.checked) : 0;
-      var healthStale = !checkedAt || Date.now() - checkedAt > 2 * 60 * 60 * 1000;
+      // GitHub throttles the hourly cron: real gaps between checks reach about
+      // 21 hours, so a shorter window would mark healthy demos stale.
+      var healthStale = !checkedAt || Date.now() - checkedAt > 24 * 60 * 60 * 1000;
       function healthState(raw) {
         if (!raw) return { state: "unknown", label: "status unknown", tone: "stale" };
         var state = raw.state || (raw.up === true ? "public" : raw.up === false ? "offline" : "unknown");

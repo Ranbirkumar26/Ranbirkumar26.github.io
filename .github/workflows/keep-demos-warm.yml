@@ -78,12 +78,10 @@ jobs:
             "$craveconnect_state" "$craveconnect_label" \
             "$iamai_cms_state" "$iamai_cms_label" > status.json
           cat status.json
-      - name: Commit if the status changed
+      # Commit even when no state changed: the page marks results stale by the
+      # "checked" timestamp, so skipping would flag steady, healthy demos.
+      - name: Commit the latest status
         run: |
-          if git diff --quiet -I'"checked"' -- status.json; then
-            echo "no status change"
-            exit 0
-          fi
           git config user.name "status-bot"
           git config user.email "actions@github.com"
           git add status.json
