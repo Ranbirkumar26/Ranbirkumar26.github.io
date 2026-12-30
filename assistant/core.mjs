@@ -32,6 +32,15 @@ const CONTACT = /\b(contact|email|e-mail|phone|mobile|number to call|call him|re
 const NEGATIVE = /\b(weak(ness(es)?|er|est)?|bad at|worst|fail(s|ed|ure|ures|ing)?(?! ?over)|red flags?|not (hire|a good|good|qualified|suitable)|shouldn't|should not|wouldn't|reject(ed)?|lacks?|lacking|struggl\w+|incompetent|overrated|overhyped|fake|exaggerat\w+|critici[sz]\w*|criticism|cons|shortcomings?|drawbacks?|concerns?|gaps?|downsides?|mediocre|poor(ly)?|just an? (intern|student)|only an? (intern|student)|inexperienced|no real|unproven|lazy|terrible|useless|disappoint\w*|limitations?|mistakes?|negatives?|bad|job.?hop(s|p\w+)?|short stints?|low (cgpa|gpa|grades?))\b/;
 const HIRE = /\b(hire|hiring|recruit\w*|candidate|good fit|fit for|suitable|why (should|would) (i|we)|strengths?|strongest|stand out|best at|good at|recommend|what makes)\b/;
 
+// Employment questions carry almost no searchable words ("where does he work"),
+// so they are matched by shape. The endings are anchored so that "is he working
+// at Google?" still reaches the check for employers that aren't on record.
+const HE = "(?:he|ranbir(?: kumar)?)";
+const NOW = "(?: (?:right now|now|currently|today|these days|at the moment|at present))?";
+const START_DATE = new RegExp(`\\b(when|how soon|how early|how quickly) (can|could|would|will|is) ${HE} (be )?(able to |available to |free to )?(start|join|begin|available|free)\\b|\\bnotice period\\b|\\b(start|starting|joining) date\\b`);
+const PAST_WORK = new RegExp(`\\b(where|who|which compan(y|ies)|what compan(y|ies)) (else )?(has|had|did) ${HE} (previously |formerly )?(work|worked|been working|interned?)( at| for)?( before| previously| so far| until now| in the past)?$|\\b(previous|past|former|prior) (employers?|compan(y|ies)|jobs?|roles?)\\b|\\bemployers\\b`);
+const CURRENT_WORK = new RegExp(`\\b(where|who|which company|what company) (does|is) ${HE} (currently )?(work|working|employed|interning)( at| for)?${NOW}$|\\bis ${HE} (currently )?(employed|working|interning)${NOW}$|\\bwhat is ${HE} (currently )?(doing|working on|up to)${NOW}$|\\b(current|present|latest|most recent) (job|role|position|employer|company|work|internship|title)\\b|\\bemployer\\b`);
+
 const TOPICS = [
   ["topic.education", /\b(education|college|university|degree|cgpa|gpa|vit|studying|student|graduat\w+|coursework|b\.?tech|major)\b/],
   ["topic.certifications", /\b(certificat\w+|certified|cisco|ibm|netacad|credly)\b/],
@@ -211,6 +220,21 @@ export function createAssistant(knowledge) {
       // premise. Say so plainly instead of answering around it.
       const claimed = (q.match(/\d[\d.,]*%/g) || []).find((n) => !c.text.includes(n));
       return claimed ? reply("answer", `The ${claimed} figure isn't in Ranbir's portfolio. ${body}`, [c]) : answerFrom(body, [c]);
+    }
+
+    if (!tech.length) {
+      // norm() keeps full stops for version numbers, and contractions would
+      // otherwise need their own patterns.
+      const shape = q.replace(/\b(what|who|where|when)'s\b/g, "$1 is").replace(/[ .]+$/, "");
+      if (START_DATE.test(shape)) {
+        const c = byId.get("topic.availability");
+        return answerFrom(`Ranbir is open to internships, research collaborations and full-time roles. His start date isn't published here, so ask him through the contact form or at ${knowledge.contact.email}.`, [c]);
+      }
+      if (PAST_WORK.test(shape)) return overview("experience", q);
+      if (CURRENT_WORK.test(shape)) {
+        const now = chunks.filter((c) => c.type === "role" && c.dates.includes("present"));
+        if (now.length) return answerFrom(now.map((c) => c.text).join(" "), now);
+      }
     }
 
     // "Has he worked at X?" or "does he know X?" for something not on record.
