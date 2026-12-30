@@ -29,6 +29,10 @@ test("the Experience section and the assistant agree on roles and dates", () => 
   for (const e of entries) assert.equal(e.badge === "Current", e.date.endsWith("Present"), `badge on ${e.org}`);
 });
 
+test("the home page has no Skills section or skill filter", () => {
+  assert.doesNotMatch(html["index.html"], /id="skills"|data-skill|data-stack|data-clear-skill|class="plate/);
+});
+
 test("internal links, anchors and files all resolve", () => {
   for (const [name, page] of Object.entries(html)) {
     for (const [, url] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {

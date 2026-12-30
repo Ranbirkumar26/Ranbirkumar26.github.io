@@ -74,42 +74,34 @@ if (wheel) {
   select(shots.find((s) => s.dataset.slug === "iora-docqa"));
 }
 
-// Work list: main projects first, then everything, or one field or skill.
+// Work list: main projects first, then everything, or one field.
 const rowsEl = $("#rows");
 if (rowsEl) {
-  const items = $$("li", rowsEl), filters = $(".filters"), showAll = $("#show-all"), chip = $("[data-clear-skill]"), count = $("#work-count");
-  let state = { filter: "main", skill: null };
+  const items = $$("li", rowsEl), filters = $(".filters"), showAll = $("#show-all"), count = $("#work-count");
+  let filter = "main";
   const render = (announce) => {
     let shown = 0;
     for (const li of items) {
-      const ok = state.skill ? li.dataset.stack.split(" ").includes(state.skill.id)
-        : state.filter === "all" || (state.filter === "main" ? li.dataset.scale === "1" : li.dataset.field === state.filter);
+      const ok = filter === "all" || (filter === "main" ? li.dataset.scale === "1" : li.dataset.field === filter);
       li.hidden = !ok;
       shown += ok;
     }
-    $$("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(!state.skill && b.dataset.filter === state.filter)));
-    chip.hidden = !state.skill;
-    if (state.skill) chip.textContent = `Using ${state.skill.name}: clear`;
-    showAll.hidden = Boolean(state.skill) || state.filter !== "main";
+    $$("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === filter)));
+    showAll.hidden = filter !== "main";
     if (announce) count.textContent = `${shown} projects shown`;
   };
   filters.hidden = false;
   filters.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    state = { filter: b.dataset.filter || "main", skill: null };
+    filter = b.dataset.filter;
     render(true);
-    if (b === chip) $('[data-filter="main"]').focus();
   });
   showAll.addEventListener("click", () => {
-    state = { filter: "all", skill: null };
+    filter = "all";
     render(true);
     $("a", items.find((li) => li.dataset.scale !== "1")).focus({ preventScroll: true });
   });
-  $$("[data-skill]").forEach((a) => a.addEventListener("click", () => {
-    state = { filter: "main", skill: { id: a.dataset.skill, name: a.dataset.skillName } };
-    render(true);
-  }));
   render(false);
 }
 

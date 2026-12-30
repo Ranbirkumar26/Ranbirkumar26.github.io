@@ -83,7 +83,8 @@ export const certifications = [
   { title: "NetAcad certificate 382370b7", by: "Cisco Networking Academy", url: netacad("382370b7-87a6-4075-a4c1-a7ce222be880") },
 ];
 
-// Skill names match project stack names, so the plate counts are real counts.
+// Read by the assistant only. Names match project stack names, so it can say
+// which projects used a skill.
 export const skillGroups = [
   { name: "AI and ML", skills: ["Python", "LLMs", "RAG", "PyTorch", "LangGraph", "scikit-learn", "LangChain", "LlamaIndex", "MCP", "XGBoost", "SHAP", "LIME", "Few-shot learning", "Prompt engineering", "Hugging Face Transformers"] },
   { name: "Computer vision and edge", skills: ["Computer vision", "YOLOv8", "ResNet", "MiDaS", "OpenCV", "Edge deployment", "NVIDIA Jetson", "Object detection", "Depth estimation"] },

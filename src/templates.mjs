@@ -8,7 +8,6 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "
 const API = process.env.API_BASE || "https://ranbir-portfolio-backend.onrender.com";
 const STATUS = "https://raw.githubusercontent.com/Ranbirkumar26/Ranbirkumar26.github.io/master/status.json";
 const ext = `target="_blank" rel="noopener"`;
-const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const project = (slug) => projects.find((x) => x.slug === slug);
 const projectLink = (slug) => `<a href="/work/${slug}/">${esc(project(slug).name)}</a>`;
 
@@ -98,8 +97,8 @@ const headline = (x) => x.metrics?.[0] ? `<span class="row-stat"><b>${esc(x.metr
 
 function workList() {
   const ordered = [...projects].sort((a, b) => a.scale - b.scale);
-  return `<div class="filters" role="group" aria-label="Filter projects" hidden><button type="button" data-filter="main" aria-pressed="true">Main projects</button><button type="button" data-filter="all" aria-pressed="false">All ${projects.length}</button>${Object.entries(fields).map(([k, f]) => `<button type="button" data-filter="${k}" aria-pressed="false">${f.name}</button>`).join("")}<button type="button" class="skill-filter" data-clear-skill hidden></button></div>
-<ul class="rows" id="rows">${ordered.map((x) => `<li data-field="${x.field}" data-scale="${x.scale}" data-stack="${esc(x.stack.map(slugify).join(" "))}"><a class="row" href="/work/${x.slug}/"><span class="row-name">${esc(x.name)}</span><span class="row-line">${esc(x.line)}</span>${headline(x)}</a></li>`).join("")}</ul>
+  return `<div class="filters" role="group" aria-label="Filter projects" hidden><button type="button" data-filter="main" aria-pressed="true">Main projects</button><button type="button" data-filter="all" aria-pressed="false">All ${projects.length}</button>${Object.entries(fields).map(([k, f]) => `<button type="button" data-filter="${k}" aria-pressed="false">${f.name}</button>`).join("")}</div>
+<ul class="rows" id="rows">${ordered.map((x) => `<li data-field="${x.field}" data-scale="${x.scale}"><a class="row" href="/work/${x.slug}/"><span class="row-name">${esc(x.name)}</span><span class="row-line">${esc(x.line)}</span>${headline(x)}</a></li>`).join("")}</ul>
 <p class="more"><button type="button" class="btn btn-quiet" id="show-all" hidden>Show all ${projects.length} projects</button><span class="sr" role="status" id="work-count"></span></p>`;
 }
 
@@ -115,28 +114,11 @@ function research() {
 <h3 class="sub" id="awards">Competitions</h3><ul class="awards">${p.awards.map((a) => `<li><p class="rank">${esc(a.rank)}</p><h4>${esc(a.title)}</h4><p>${esc(a.text)}</p><p class="see">Built for it: ${projectLink(a.project)}</p></li>`).join("")}</ul></div></section>`;
 }
 
-// Skill counts are shown as plates on a bar: a tall plate is ten projects, a
-// medium one five, a small one a single project.
-function plates(n) {
-  let out = "", left = n;
-  for (const [size, name] of [[10, "l"], [5, "m"], [1, "s"]]) while (left >= size) { out += `<i class="plate ${name}"></i>`; left -= size; }
-  return `<span class="bar" aria-hidden="true">${out}</span>`;
-}
-
-function skills() {
-  const count = (s) => projects.filter((x) => x.stack.includes(s)).length;
-  return `<h3 class="sub" id="skills">Skills</h3><p class="note">Plates show how many projects here use a skill: a tall plate is ten, a medium one five, a small one a single project. Choose a loaded skill to see those projects.</p><div class="skills">${p.skillGroups.map((g) => {
-    const all = g.skills.map((s) => [s, count(s)]).sort((a, b) => b[1] - a[1]);
-    return `<div><h4>${esc(g.name)}</h4><ul class="loaded">${all.filter(([, n]) => n).map(([s, n]) => `<li><a href="/#work" data-skill="${slugify(s)}" data-skill-name="${esc(s)}"><span>${esc(s)}</span>${plates(n)}<span class="num">${n}<span class="sr"> ${n === 1 ? "project" : "projects"}</span></span></a></li>`).join("")}</ul>${all.some(([, n]) => !n) ? `<p class="also">Also: ${all.filter(([, n]) => !n).map(([s]) => esc(s)).join(", ")}</p>` : ""}</div>`;
-  }).join("")}</div>`;
-}
-
 function about() {
   const e = p.education;
   return `<section id="about" class="band"><div class="wrap"><h2>From the workshop to the model</h2>
 <div class="story"><div class="prose">${p.about.map((t) => `<p>${esc(t)}</p>`).join("")}<dl class="facts"><div><dt>Now</dt><dd>${esc(p.profile.now)}</dd></div><div><dt>Based in</dt><dd>${esc(p.profile.base)}</dd></div><div><dt>Leading</dt><dd>60 rover members through 5 sub-leads, with a Rs. 10 lakh budget. ${projectLink("rover-abhimanyu")}</dd></div></dl></div>
 <figure><img src="/assets/ranbir-workshop.webp" width="900" height="1125" loading="lazy" decoding="async" alt="Ranbir in the robotics workshop, cutting metal with an angle grinder that throws orange sparks"><figcaption>In the Technocrats Robotics workshop</figcaption></figure></div>
-${skills()}
 <div class="split"><div><h3 class="sub" id="education">Education</h3><h4>${esc(e.degree)}</h4><p>${esc(e.school)}<br>${esc(e.dates)}, CGPA ${esc(e.cgpa)}</p><details><summary>Coursework</summary><p>${e.coursework.map(esc).join(", ")}</p></details></div>
 <div><h3 class="sub">Off hours</h3><dl class="off">${p.offHours.map((o) => `<div><dt>${esc(o.name)}</dt><dd>${esc(o.text)}${o.project ? ` ${projectLink(o.project)}` : ""}</dd></div>`).join("")}</dl></div></div></div></section>`;
 }
