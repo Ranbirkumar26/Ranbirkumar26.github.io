@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { light, dark, pairs } from "../src/tokens.mjs";
 import { projects, fields } from "../content/projects.mjs";
-import { roles, profile } from "../content/profile.mjs";
+import { roles, profile, skillGroups, awards, papers, patent, certifications } from "../content/profile.mjs";
+import { apps, legacy } from "../src/apps.mjs";
+import { morning } from "../src/wallpapers.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const dist = `${root}dist/`;
@@ -15,7 +17,7 @@ const html = Object.fromEntries(pages.map((f) => [f.slice(dist.length), readFile
 const visible = (s) => s.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
 test("the Experience section matches the resume wording", () => {
-  const section = html["index.html"].match(/<section id="experience"[\s\S]*?<\/section>/)[0];
+  const section = html["experience/index.html"].match(/<section id="experience"[\s\S]*?<\/section>/)[0];
   assert.equal(visible(section), readFileSync(`${root}test/fixtures/experience-resume.txt`, "utf8").trim());
 });
 
@@ -29,22 +31,67 @@ test("the Experience section and the assistant agree on roles and dates", () => 
   for (const e of entries) assert.equal(e.badge === "Current", e.date.endsWith("Present"), `badge on ${e.org}`);
 });
 
-test("the home page has no Skills section or skill filter", () => {
-  assert.doesNotMatch(html["index.html"], /id="skills"|data-skill|data-stack|data-clear-skill|class="plate/);
+test("every app has its own page that opens with its window, and links back to the desktop", () => {
+  for (const a of apps) {
+    const page = html[`${a.url.slice(1)}index.html`];
+    assert.ok(page, `${a.url} is missing`);
+    assert.equal(page.match(/<article class="win"/g)?.length, 1, a.url);
+    assert.ok(page.includes(`data-win="${a.id}"`), a.url);
+    assert.match(page, /<a class="c close" href="\/"/, a.url);
+  }
+  for (const x of projects) assert.ok(html[`work/${x.slug}/index.html`].includes(`data-win="work-${x.slug}"`), x.slug);
+  assert.doesNotMatch(html["index.html"], /<article class="win"/);
 });
 
-test("Work shows two projects per category, then GitHub and LinkedIn with logos", () => {
-  const work = html["index.html"].match(/<section id="work"[\s\S]*?<\/section>/)[0];
+test("the desktop shows name, resume and work without opening anything", () => {
+  const welcome = html["index.html"].match(/<section class="welcome"[\s\S]*?<\/section>/)[0];
+  assert.ok(visible(welcome).includes(profile.name) && visible(welcome).includes(profile.headline));
+  assert.ok(welcome.includes(profile.resume) && welcome.includes('href="/projects/"'));
+});
+
+test("every page can reach every app and both profiles without JavaScript", () => {
+  for (const [name, page] of Object.entries(html)) {
+    for (const url of [...apps.map((a) => a.url), profile.github, profile.linkedin]) assert.ok(page.includes(`href="${url}"`), `${name} has no link to ${url}`);
+  }
+});
+
+test("links to the old one-page sections still lead somewhere", () => {
+  for (const id of ["work", "projects", "experience", "research", "awards", "about", "education", "contact"]) {
+    assert.ok(existsSync(`${dist}${legacy[id]?.slice(1)}index.html`), id);
+  }
+});
+
+test("Projects shows two files per category, then GitHub and LinkedIn with logos", () => {
+  const page = html["projects/index.html"].match(/<article class="win"[\s\S]*<\/article>/)[0];
   for (const [key, f] of Object.entries(fields)) {
     assert.equal(projects.filter((x) => x.field === key).length, 2, key);
-    assert.ok(work.includes(`>${f.name}</h3>`), f.name);
+    assert.equal(page.match(new RegExp(`class="file" data-field="${key}"`, "g"))?.length, 2, key);
+    assert.ok(page.includes(f.name), f.name);
   }
   assert.ok(projects.length <= 20);
-  assert.equal(work.match(/class="row"/g).length, projects.length);
   for (const url of [profile.github, profile.linkedin]) {
-    const link = work.match(new RegExp(`<a[^>]+href="${url}"[\\s\\S]*?</a>`))?.[0];
+    const link = page.match(new RegExp(`<a[^>]+href="${url}"[\\s\\S]*?</a>`))?.[0];
     assert.match(link || "", /<svg/, url);
   }
+});
+
+test("Skills counts come from the projects, and nothing is rated", () => {
+  const page = html["skills/index.html"].match(/<article class="win"[\s\S]*<\/article>/)[0];
+  for (const { name, skills } of skillGroups) {
+    assert.ok(page.includes(name));
+    for (const s of skills) {
+      const n = projects.filter((x) => x.stack.includes(s)).length;
+      assert.ok(page.includes(`data-skill="${s}" data-count="${n}"`), `${s} should count ${n}`);
+    }
+  }
+  assert.doesNotMatch(visible(page), /\d\s?%|expert|advanced|beginner/i);
+});
+
+test("awards, papers, patent and certificates are all on the site", () => {
+  const has = (file, items) => { const text = visible(html[file]); for (const t of items) assert.ok(text.includes(t), `${file}: ${t}`); };
+  has("achievements/index.html", awards.flatMap((a) => [a.rank, a.title, a.text]));
+  has("research/index.html", [...papers.flatMap((x) => [x.title, `${x.status}, ${x.venue}`]), "Autonomous Patrolling Robot"]);
+  has("education/index.html", certifications.map((c) => c.title));
 });
 
 test("the project map gives every project one shot, evenly spaced and in its own field", () => {
@@ -66,11 +113,22 @@ test("internal links, anchors and files all resolve", () => {
       const [path, hash] = url.split("#");
       const file = path === "" ? name : path === "/" ? "index.html" : path.slice(1) + (path.endsWith("/") ? "index.html" : "");
       assert.ok(existsSync(dist + file), `${name} links to missing ${url}`);
+      if (url.startsWith("/#")) assert.fail(`${name} still uses an old section link: ${url}`);
       if (hash) assert.ok(html[file].includes(`id="${hash}"`), `${name} links to missing anchor ${url}`);
     }
   }
 });
 
+test("every page has a share picture and icons, small enough for chat previews", () => {
+  const size = (f) => readFileSync(dist + f);
+  const jpg = size("assets/share.jpg");
+  assert.ok(jpg.length < 300_000, `${jpg.length} bytes`);
+  assert.equal(jpg.subarray(0, 2).toString("hex"), "ffd8");
+  assert.equal(size("favicon.ico").readUInt16LE(4), 3, "three sizes in the .ico");
+  for (const [f, n] of [["apple-touch-icon", 180], ["icon-192", 192], ["icon-512", 512]]) assert.equal(size(`assets/${f}.png`).readUInt32BE(16), n, f);
+  for (const i of JSON.parse(size("site.webmanifest")).icons) assert.ok(size(i.src.slice(1)).length);
+  for (const [name, page] of Object.entries(html)) for (const part of ["assets/share.jpg\"", 'href="/favicon.ico"', 'rel="apple-touch-icon"', 'rel="manifest"']) assert.ok(page.includes(part), `${name}: ${part}`);
+});
 test("every page has one h1, a title, a description, and images with alt text and size", () => {
   for (const [name, page] of Object.entries(html)) {
     assert.equal(page.match(/<h1[ >]/g)?.length, 1, name);
@@ -81,7 +139,7 @@ test("every page has one h1, a title, a description, and images with alt text an
       assert.match(img, /width="\d+" height="\d+"/);
     }
   }
-  assert.equal(pages.length, projects.length + 2);
+  assert.equal(pages.length, projects.length + apps.length + 2);
 });
 
 test("retired content is gone and nothing private is published", () => {
@@ -95,14 +153,35 @@ test("copy has no em dashes or emojis", () => {
   for (const [name, page] of Object.entries(html)) assert.doesNotMatch(visible(page), /\u2014|\p{Extended_Pictographic}/u, name);
 });
 
+const channel = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const lum = (h) => [1, 3, 5].reduce((n, at, i) => n + channel(parseInt(h.slice(at, at + 2), 16) / 255) * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+
 test("both themes meet WCAG AA", () => {
-  const channel = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  const lum = (h) => [1, 3, 5].reduce((n, at, i) => n + channel(parseInt(h.slice(at, at + 2), 16) / 255) * [0.2126, 0.7152, 0.0722][i], 0);
   for (const [theme, t] of Object.entries({ light, dark })) {
     for (const [f, b, min] of pairs) {
-      const [hi, lo] = [lum(t[f]), lum(t[b])].sort((x, y) => y - x);
-      const ratio = (hi + 0.05) / (lo + 0.05);
+      const ratio = contrast(t[f], t[b]);
       assert.ok(ratio >= min, `${theme}: ${f} on ${b} is ${ratio.toFixed(2)}, needs ${min}`);
     }
+  }
+});
+
+test("desktop text is readable on every facet of the light wallpaper", () => {
+  for (const facet of new Set(morning().match(/#[0-9a-f]{6}/g))) {
+    for (const f of ["ink", "desk-text"]) assert.ok(contrast(light[f], facet) >= 4.5, `${f} on ${facet} is ${contrast(light[f], facet).toFixed(2)}`);
+  }
+});
+
+test("achievement cards say only what content/ says, and link to it", () => {
+  const { facts } = JSON.parse(html["index.html"].match(/id="os-data">(.*?)<\/script>/)[1]);
+  assert.ok(facts.length >= awards.length);
+  for (const f of facts) {
+    const from = [...awards, ...papers, patent].find((x) => x.title === f.title);
+    assert.ok(from, f.title);
+    assert.equal(f.text, from.text);
+    assert.equal(f.kind, from.rank || from.status);
+    assert.doesNotMatch(f.kind, /review|submitted/i, "only finished results are achievements");
+    const [path, id] = f.url.split("#");
+    assert.ok(html[`${path.slice(1)}index.html`].includes(`id="${id}"`), f.url);
   }
 });

@@ -1,0 +1,11 @@
+/* Both systems' terminals are dark by default, so this one is dark in both. */
+.term{--t-ink:#ECEEF2;--t-link:#FFA9BC;--t-ps:#8FD8B0;background:#14161B;color:var(--t-ink)}
+[data-theme="light"] .term{--t-ink:#FCFCFC;--t-link:#7CCBF2;--t-ps:#6FD29A;background:#232629}
+.term .pane-host{padding:.875rem 1rem;font:400 .875rem/1.55 ui-monospace,"SF Mono",Menlo,"Cascadia Mono","Noto Sans Mono","DejaVu Sans Mono",monospace;cursor:text}
+#term-log p{min-height:1.55em;white-space:pre-wrap;overflow-wrap:anywhere}
+.term a,.win-body.term a:hover{color:var(--t-link)}
+.term .cmd,.ps{color:var(--t-ps)}
+.term-line{display:flex;align-items:baseline}
+.ps{flex:none;white-space:pre}
+.term-line input{flex:1;min-width:6rem;padding:0;border:0;outline:0;background:none;caret-color:var(--t-link)}
+html:not(.js) .term-line{display:none}

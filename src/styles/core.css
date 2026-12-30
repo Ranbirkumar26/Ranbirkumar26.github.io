@@ -1,0 +1,167 @@
+/* Structure shared by both desktops. Colour variables are prepended by
+   scripts/build.mjs from src/tokens.mjs; mac.css and plasma.css own the look. */
+@font-face{font-family:"Inter";src:url("/assets/fonts/inter.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Sans";src:url("/assets/fonts/noto-sans.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Sofia Sans Extra Condensed";src:url("/assets/fonts/sofia-sans-extra-condensed.woff2") format("woff2");font-weight:600 900;font-display:swap}
+/* Metric-matched stand-ins keep the layout still while the fonts arrive. */
+@font-face{font-family:"UI Fallback";src:local("Arial");size-adjust:107%}
+@font-face{font-family:"Display Fallback";src:local("Arial Narrow"),local("Arial");size-adjust:74%}
+
+:root{
+  --display:"Sofia Sans Extra Condensed","Display Fallback","Arial Narrow",sans-serif;
+  --top:0px;--bottom:0px;
+  --wheel:min(100dvh - var(--top) - var(--bottom) - 124px,45vw,680px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--desk);color:var(--ink);font:400 .9375rem/1.55 var(--ui)}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+img,svg{display:block;max-width:100%}
+img{height:auto}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:.2em}
+.win-body a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+main:focus,.win:focus{outline:none}
+.pane-host:focus-visible{outline-offset:-3px}
+::selection{background:var(--accent);color:var(--accent-ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:1rem;top:-5rem;z-index:50;background:var(--accent);color:var(--accent-ink);padding:.6rem 1rem;border-radius:8px}
+.skip:focus{top:1rem}
+.g{width:1.125rem;height:1.125rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ballmark{width:1.125rem;height:1.125rem;flex:none}
+.ballmark circle{fill:var(--leather)}
+.ballmark path{fill:none;stroke:#fff;stroke-width:1.300;stroke-dasharray:1.700 1.500}
+.ballmark .seam{stroke-dasharray:none;stroke-width:1.100}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.375rem;padding:.4rem 1rem;border:1px solid var(--accent);border-radius:var(--r-control);background:var(--accent);color:var(--accent-ink);font-weight:600;line-height:1.2;text-decoration:none;transition:background-color .15s,filter .15s}
+.btn:hover,.win-body .btn:hover{color:var(--accent-ink);filter:brightness(1.08)}
+.btn:active{filter:brightness(.94)}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn-quiet,.win-body .btn-quiet:hover{border-color:var(--control);background:var(--quiet);color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:.625rem;margin-top:1.25rem}
+
+/* Desktop */
+.wallpaper{position:fixed;inset:0;z-index:-1}
+.desk{position:fixed;inset:var(--top) 0 var(--bottom)}
+.stage{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .3s}
+.stands{display:none}
+/* Lifted a little so the ground and its caption are centred as a pair. */
+.stage>*{grid-area:1/1;translate:0 -1rem}
+.wheel{position:relative;width:var(--wheel)}
+.wheel svg{width:100%;height:auto;overflow:visible;cursor:pointer;touch-action:manipulation}
+/* Above .stage, which spans the whole desk and would swallow the clicks. */
+.welcome{position:absolute;z-index:1;top:50%;translate:0 -50%;width:min(20rem,50vw - var(--wheel)/2 - 5rem);transition:opacity .3s,visibility .3s}
+.w-name{font:850 clamp(3rem,5.2vw,4.75rem)/.86 var(--display);letter-spacing:-.01em}
+.w-line{margin-top:1rem;font-size:1.1875rem;line-height:1.35;font-weight:600;text-wrap:balance}
+.w-intro{margin-top:.75rem;color:var(--desk-text)}
+.w-actions{display:flex;flex-wrap:wrap;gap:.625rem;margin-top:1.375rem}
+.desk[data-busy] .welcome{opacity:0;visibility:hidden}
+.desk[data-busy] .stage{opacity:.22;pointer-events:none}
+.desk[data-busy] .readout{visibility:hidden}
+.readout{position:absolute;left:50%;top:100%;translate:-50% 0;display:grid;justify-items:center;width:max-content;max-width:24rem;margin-top:.25rem;padding:.4rem 1rem;text-align:center;text-decoration:none}
+.readout strong{font:800 1.5rem/1.05 var(--display)}
+.readout span{color:var(--desk-text);font-size:.875rem}
+.icons{position:absolute;top:1.25rem;display:grid;gap:.375rem;grid-auto-rows:max-content}
+.icon{display:grid;grid-template-columns:100%;justify-items:center;gap:.3rem;width:6.25rem;padding:.5rem .25rem;border:1px solid transparent;border-radius:8px;font-size:.8125rem;line-height:1.25;font-weight:500;text-align:center;text-decoration:none}
+
+/* The ground */
+.turf{fill:var(--turf);filter:drop-shadow(0 14px 22px var(--shadow))}
+.mown{fill:var(--mown)}
+.chalk{stop-color:var(--chalk)}
+.ring,.rope,.crease{fill:none;stroke:var(--chalk)}
+.ring{stroke-width:1.25;opacity:.32}
+.rope{stroke-width:3}
+.pitch{fill:var(--clay)}
+.crease{stroke-width:1.5}
+.sector{fill:var(--chalk);opacity:0;transition:opacity .25s}
+.sector.on{opacity:.13}
+.trail{fill:url(#trail);opacity:.72;transform-origin:300px 300px;transition:opacity .2s,transform .2s ease-out}
+.flight{transform-origin:300px 300px;animation:hit .75s cubic-bezier(.2,.7,.2,1) calc(var(--i)*35ms) both}
+.ball-end{transition:transform .2s ease-out}
+.ball-end circle{fill:var(--chalk)}
+.s1 .ball-end circle{fill:var(--leather);stroke:var(--chalk);stroke-width:2}
+.ball-end path{fill:none;stroke:var(--chalk);stroke-width:1.1;stroke-dasharray:1.5 1.3}
+.shot.on .trail{opacity:1;transform:scaleX(1.7)}
+.shot.on .ball-end{transform:scale(1.45)}
+.arc text{font:600 17px var(--ui);fill:var(--desk-text);transition:fill .2s}
+.arc text.on{fill:var(--ink)}
+.desk[data-busy] .flight{animation:none}
+@keyframes hit{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* Icon artwork: sizes come from --s so every use scales together */
+.tile,.folder,.doc{--s:3.25rem;position:relative;display:grid;place-items:center;width:var(--s);height:var(--s);flex:none}
+.tile .g{width:58%;height:58%;color:#fff}
+.tile-github{--c1:#3A3F47;--c2:#16191E}
+.tile-linkedin{--c1:#3C8DDB;--c2:#0A5CA8}
+.folder svg:first-child{width:100%}
+.folder .g{position:absolute;top:43%;left:50%;width:38%;height:38%;translate:-50% 0;color:#fff;opacity:.92}
+.doc{width:calc(var(--s)*.8)}
+.doc svg:first-child{height:100%}
+.doc .g{position:absolute;top:38%;left:50%;width:56%;height:auto;translate:-50% 0;color:var(--k)}
+.d-page{fill:var(--page);stroke:var(--page-line)}
+.d-fold{fill:var(--k);opacity:.85}
+.doc-agents{--k:var(--k-agents)}.doc-ai{--k:var(--k-ai)}.doc-ml{--k:var(--k-ml)}.doc-dl{--k:var(--k-dl)}
+.doc-web{--k:var(--k-web)}.doc-robotics{--k:var(--k-robotics)}.doc-applied{--k:var(--k-applied)}.doc-pdf{--k:var(--leather)}
+
+/* Windows */
+.windows{position:absolute;inset:0;z-index:2;pointer-events:none}
+.win{container:win/inline-size;position:absolute;inset:0;margin:auto;display:grid;width:min(var(--w),100% - 2rem);height:min(var(--h),100% - 1.5rem);background:var(--win);pointer-events:auto;animation:open var(--open) both}
+/* Windows the script has moved are animated from there, not from CSS. */
+:root[data-theme] .win.placed{animation:none;transform-origin:50% 50%}
+:root[data-theme] .win.is-max{inset:0!important;width:100%!important;height:100%!important;border-radius:0}
+.win.is-max :is(.bar,.tools,.win-body){border-radius:0!important}
+.grip{position:absolute}
+.grip:is([data-dir=n],[data-dir=s]){left:10px;right:10px;height:6px;cursor:ns-resize}
+.grip:is([data-dir=e],[data-dir=w]){top:10px;bottom:10px;width:6px;cursor:ew-resize}
+.grip[data-dir^=n]{top:-3px}.grip[data-dir^=s]{bottom:-3px}.grip[data-dir$=e]{right:-3px}.grip[data-dir$=w]{left:-3px}
+.grip:is([data-dir=ne],[data-dir=nw],[data-dir=se],[data-dir=sw]){width:14px;height:14px}
+.grip:is([data-dir=ne],[data-dir=sw]){cursor:nesw-resize}
+.grip:is([data-dir=nw],[data-dir=se]){cursor:nwse-resize}
+.is-max .grip{display:none}
+.ghost{position:absolute;border:2px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 22%,transparent);animation:ghost .14s ease-out}
+@keyframes ghost{from{opacity:0;transform:scale(.97)}}
+.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.dragging .win{pointer-events:none}
+html:not(.js) :is(.min,.max,.more,[data-win-act],[data-search]),[data-win=lost] :is(.min,.max,.more){display:none!important}
+.bar,.tools{touch-action:none}
+.bar{display:flex;align-items:center;min-width:0;user-select:none;-webkit-user-select:none}
+.ctl{display:flex;align-items:center;flex:none}
+.c{display:grid;place-items:center;padding:0;border:0;background:none;color:inherit}
+.bar-title{display:flex;align-items:center;gap:.5rem;min-width:0;font-size:.875rem;font-weight:650;line-height:1.3}
+.bar-title span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-title .tile,.bar-title .folder,.bar-title .doc{--s:1.25rem}
+.bar-title .doc .g,.bar-title .folder .g{stroke-width:2.500}
+.tools{display:flex;align-items:center;gap:.75rem;min-width:0}
+.tools:empty{display:none}
+.to-folder{display:inline-flex;align-items:center;gap:.125rem;font-weight:500;font-size:.875rem;text-decoration:none;white-space:nowrap}
+.win-body{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
+.win-body.with-side{grid-template-columns:var(--side,14rem) minmax(0,1fr)}
+.win-body.wide-side{--side:17rem}
+.side{overflow:auto;overscroll-behavior:contain}
+.pane-host{overflow:auto;overscroll-behavior:contain;padding:1.5rem}
+.js .panel-view:not(.on){display:none}
+.seg,.mailbox,[data-filter]{position:relative;scrollbar-width:none}
+.seg{min-width:0;overflow-x:auto}
+.view{display:flex}
+.view button{display:grid;place-items:center;border:0;background:none}
+
+/* Right-click menu */
+.ctx{position:fixed;z-index:40;display:grid;min-width:13rem;outline:none}
+.ctx button{border:1px solid transparent;background:none;text-align:left;white-space:nowrap}
+.ctx button:disabled{color:var(--muted);opacity:.6;cursor:default}
+
+/* Changing desktops redraws open windows in place; they should not reopen. */
+.settled .win{animation:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.5s}
+
+/* The build is one HTML for both systems; each hides the other's furniture. */
+[data-theme="light"] :is(.menubar,.dock,.on-mac,.to-light),[data-theme="dark"] :is(.panel,.on-plasma,.to-dark,.more){display:none}
+/* High contrast mode drops backgrounds and shadows. It does paint the menus'
+   transparent focus outlines, which is why those aren't set to none. */
+@media (forced-colors:active){.tile{forced-color-adjust:none}.c .g{opacity:1!important}[aria-selected=true]{text-decoration:underline!important}.win{outline:1px solid!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
