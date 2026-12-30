@@ -92,7 +92,7 @@ export const skillGroups = [
 ];
 
 // Used by the assistant only. Wording follows the resume, which is the primary
-// source for roles and dates; the visible Experience section stays as it was.
+// source; test/site.test.mjs keeps titles and dates in step with experience.json.
 export const roles = [
   { id: "lexsi", title: "AI Agent Intern", org: "Lexsi Labs", place: "Remote", dates: "November 2026 to present", aliases: ["lexsi", "mason", "cua", "computer-use agent", "computer use agent"],
     text: "He evaluates the Mason agent against Codex and Claude in head-to-head benchmarks. He built Mason's computer-use agent, applying all five Lexsi alignment and safety tools: CircuitKIT, SafeTune, AlignTune, CuratorKIT and AuditKIT. By tuning the custom harness he raised the prompt-cache hit rate and trimmed prompts, which cut Mason's cost and improved its benchmark score." },

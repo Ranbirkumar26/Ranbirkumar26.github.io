@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { light, dark, pairs } from "../src/tokens.mjs";
 import { projects } from "../content/projects.mjs";
+import { roles } from "../content/profile.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const dist = `${root}dist/`;
@@ -13,9 +14,19 @@ const pages = files.filter((f) => f.endsWith(".html"));
 const html = Object.fromEntries(pages.map((f) => [f.slice(dist.length), readFileSync(f, "utf8")]));
 const visible = (s) => s.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
-test("the Experience section is word for word the original", () => {
+test("the Experience section matches the resume wording", () => {
   const section = html["index.html"].match(/<section id="experience"[\s\S]*?<\/section>/)[0];
-  assert.equal(visible(section), readFileSync(`${root}test/fixtures/experience-original.txt`, "utf8").trim());
+  assert.equal(visible(section), readFileSync(`${root}test/fixtures/experience-resume.txt`, "utf8").trim());
+});
+
+// The assistant answers from its own role records, so a visitor could be told
+// different dates from the ones on the page if the two drift apart.
+test("the Experience section and the assistant agree on roles and dates", () => {
+  const { entries } = JSON.parse(readFileSync(`${root}content/experience.json`, "utf8"));
+  const short = (s) => s.replace(/ to /, " - ").replace("present", "Present").replace(/([A-Z][a-z]{2})[a-z]* (\d{4})/g, "$1 $2");
+  assert.deepEqual(entries.map((e) => [e.role.replace("&", "and"), e.date]), roles.map((r) => [r.title, short(r.dates)]));
+  for (const [i, r] of roles.entries()) assert.ok(entries[i].org.includes(r.org), `${entries[i].org} vs ${r.org}`);
+  for (const e of entries) assert.equal(e.badge === "Current", e.date.endsWith("Present"), `badge on ${e.org}`);
 });
 
 test("internal links, anchors and files all resolve", () => {

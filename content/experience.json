@@ -2,98 +2,55 @@
   "heading": "Where I have shipped",
   "entries": [
     {
-      "date": "May 2026 - Present",
+      "date": "Nov 2026 - Present",
       "badge": "Current",
-      "role": "Software Testing and Product Development Intern",
-      "org": "Internet and Mobile Association of India (IAMAI)",
-      "tagline": "On-site · Delhi",
+      "role": "AI Agent Intern",
+      "org": "Lexsi Labs",
+      "tagline": "Remote",
       "bullets": [
-        "Test web applications end to end: identify bugs, check performance, document findings, and improve reliability and user experience.",
-        "Contribute to development of a GIS-based mapping platform: map features, level-of-detail visualization, and feature validation."
+        "Evaluated Mason against Codex and Claude, as measured by head-to-head benchmark results.",
+        "Built Mason's computer-use agent (CUA), as measured by its results against Codex and Claude, by applying all 5 Lexsi alignment and safety tools: CircuitKIT, SafeTune, AlignTune, CuratorKIT and AuditKIT.",
+        "Cut Mason's cost and improved its benchmark score, as measured by a higher prompt-cache hit rate and trimmed prompts, by tuning the custom harness."
       ],
-      "impact": [
-        [
-          "QA lens",
-          "E2E flows"
-        ],
-        [
-          "Product lens",
-          "GIS validation"
-        ],
-        [
-          "Outcome",
-          "reliability notes that ship"
-        ]
-      ],
-      "tags": [
-        "Software testing",
-        "Selenium",
-        "GIS",
-        "Product development"
-      ]
+      "impact": [["5", "alignment and safety tools applied"]],
+      "tags": ["AI agents", "Computer use", "Benchmarking", "Prompt caching"]
     },
     {
-      "date": "Aug 2025 - Present",
-      "badge": "Current",
-      "role": "Founder's Office · Technology & AI",
-      "org": "iora",
-      "tagline": "Remote · Safety-tech wearable startup",
-      "bullets": [
-        "Sit between the founders and the technical team across embedded hardware product development, after joining as a freelance embedded systems developer (August 2025).",
-        "Work directly with PCB designers and firmware engineers to track progress, surface blockers early, and keep hardware and firmware workstreams coherent with product direction.",
-        "Review technical constraints before they become product commitments and translate engineering reality into decisions the founding team can act on."
-      ],
-      "impact": [
-        [
-          "Bridge",
-          "founders to firmware"
-        ],
-        [
-          "Review",
-          "PCB + constraints"
-        ],
-        [
-          "Outcome",
-          "product decisions grounded in engineering"
-        ]
-      ],
-      "tags": [
-        "Embedded systems",
-        "PCB design review",
-        "Firmware integration",
-        "Product strategy"
-      ]
-    },
-    {
-      "date": "May - Jul 2025",
+      "date": "Nov 2025 - Apr 2026",
       "badge": null,
-      "role": "Computer Vision Engineer, Intern",
-      "org": "Proeffico Solutions Pvt. Ltd.",
-      "tagline": "On-site · Noida",
+      "role": "Technical Integration Lead, AI Systems",
+      "org": "IORA",
+      "tagline": "Noida",
       "bullets": [
-        "Designed and deployed 4 production CV pipelines: speed monitoring, pothole detection, fire detection, and workplace safety analytics.",
-        "Ran them on NVIDIA Jetson Xavier NX at under 40 ms real-time inference latency, replacing manual monitoring with automated real-time decisions in client workflows."
+        "Made spreadsheet answers exact, as measured by counts and aggregates computed in DuckDB instead of guessed by the model, by building a text-to-SQL path with SELECT-only validation for CSV/XLSX uploads.",
+        "Led delivery as founding member and project manager, as measured by taking IORA DocQA to real users, by owning the roadmap and AI-agent handoffs."
       ],
-      "impact": [
-        [
-          "4",
-          "production CV pipelines"
-        ],
-        [
-          "<40 ms",
-          "Jetson inference"
-        ],
-        [
-          "Shift",
-          "manual monitoring to real-time decisions"
-        ]
+      "impact": [],
+      "tags": ["Text-to-SQL", "DuckDB", "RAG", "Project management"]
+    },
+    {
+      "date": "May 2026 - Jul 2026",
+      "badge": null,
+      "role": "Software Testing & Product Development Intern",
+      "org": "Internet and Mobile Association of India (IAMAI)",
+      "tagline": "Delhi",
+      "bullets": [
+        "Automated UI testing safely, as measured by step and cost budgets, a safe-action list and unattended failure triage, by building an LLM-planned testing agent (Playwright, LangGraph)."
       ],
-      "tags": [
-        "NVIDIA Jetson",
-        "Real-time inference",
-        "Edge deployment",
-        "Object detection"
-      ]
+      "impact": [],
+      "tags": ["Playwright", "LangGraph", "UI testing"]
+    },
+    {
+      "date": "May 2025 - Oct 2025",
+      "badge": null,
+      "role": "Deep Learning & Computer Vision Intern",
+      "org": "Proeffico Solutions Pvt. Ltd.",
+      "tagline": "Noida",
+      "bullets": [
+        "Raised fire detection accuracy from 57% to 86%, with about 10% lower latency, by building a hybrid pipeline of YOLO followed by a few-shot classifier."
+      ],
+      "impact": [["57% to 86%", "fire detection accuracy"], ["~10%", "lower latency"]],
+      "tags": ["YOLO", "Few-shot learning", "Computer vision"]
     }
   ]
 }
