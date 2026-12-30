@@ -15,6 +15,11 @@ const NAV = [["Work", "work"], ["Experience", "experience"], ["Research", "resea
 
 const ball = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="var(--accent)"/><g fill="none" stroke="var(--bg)" stroke-width="1.1" stroke-linecap="round"><path d="M9.3 2.6c2.9 6 2.9 12.8 0 18.8M14.7 2.6c-2.9 6-2.9 12.8 0 18.8" stroke-dasharray="1.6 1.7"/><path d="M12 1.6v20.8"/></g></svg>`;
 
+const logo = {
+  github: `<svg class="logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`,
+  linkedin: `<svg class="logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.128 2.062 2.062 0 0 1 0 4.128zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>`,
+};
+
 export function layout({ title, description, path, body, assets, current, noindex }) {
   const url = p.profile.site.replace(/\/$/, "") + path;
   const links = (cls) => NAV.map(([name, id]) => `<a class="${cls}" href="/#${id}" data-nav="${id}"${current === id ? ` aria-current="true"` : ""}>${name}</a>`).join("");
@@ -47,7 +52,7 @@ ${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" hr
 <main id="main" tabindex="-1">
 ${body}
 </main>
-<footer class="foot"><div class="wrap foot-row"><p>Ranbir Kumar</p><p><a href="${p.profile.github}" ${ext}>GitHub</a><a href="${p.profile.linkedin}" ${ext}>LinkedIn</a><a href="mailto:${p.profile.email}">Email</a><a href="/${p.profile.resume}" ${ext}>Resume</a></p></div></footer>
+<footer class="foot"><div class="wrap foot-row"><p>Ranbir Kumar</p><p><a href="${p.profile.github}" ${ext}>${logo.github}GitHub</a><a href="${p.profile.linkedin}" ${ext}>${logo.linkedin}LinkedIn</a><a href="mailto:${p.profile.email}">Email</a><a href="/${p.profile.resume}" ${ext}>Resume</a></p></div></footer>
 <nav class="tabs" aria-label="Sections">${links("tab")}</nav>
 <dialog class="ask" id="ask" aria-labelledby="ask-title">
 <div class="ask-head"><h2 id="ask-title">Ask about my work</h2><button type="button" class="close" data-ask-close aria-label="Close">Close</button></div>
@@ -86,7 +91,7 @@ export function wheel() {
     dividers += `<path d="M${d1x} ${d1y}L${d2x} ${d2y}"/>`;
     angle = end + gap;
   }
-  const first = projects[0];
+  const first = project("iora-docqa");
   return `<div class="wheel" id="wheel">
 <svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><circle class="oval" cx="300" cy="300" r="250"/><circle class="ring" cx="300" cy="300" r="126"/><g class="div">${dividers}</g><rect class="pitch" x="291" y="272" width="18" height="56" rx="1.5"/>${lines}<g class="arc">${labels}</g></svg>
 <a class="readout" id="readout" href="/work/${first.slug}/"><strong>${esc(first.name)}</strong><span>${esc(first.line)}</span></a>
@@ -96,10 +101,9 @@ export function wheel() {
 const headline = (x) => x.metrics?.[0] ? `<span class="row-stat"><b>${esc(x.metrics[0][0])}</b> ${esc(x.metrics[0][1])}</span>` : `<span class="row-stat"></span>`;
 
 function workList() {
-  const ordered = [...projects].sort((a, b) => a.scale - b.scale);
-  return `<div class="filters" role="group" aria-label="Filter projects" hidden><button type="button" data-filter="main" aria-pressed="true">Main projects</button><button type="button" data-filter="all" aria-pressed="false">All ${projects.length}</button>${Object.entries(fields).map(([k, f]) => `<button type="button" data-filter="${k}" aria-pressed="false">${f.name}</button>`).join("")}</div>
-<ul class="rows" id="rows">${ordered.map((x) => `<li data-field="${x.field}" data-scale="${x.scale}"><a class="row" href="/work/${x.slug}/"><span class="row-name">${esc(x.name)}</span><span class="row-line">${esc(x.line)}</span>${headline(x)}</a></li>`).join("")}</ul>
-<p class="more"><button type="button" class="btn btn-quiet" id="show-all" hidden>Show all ${projects.length} projects</button><span class="sr" role="status" id="work-count"></span></p>`;
+  const row = (x) => `<li><a class="row" href="/work/${x.slug}/"><span class="row-name">${esc(x.name)}</span><span class="row-line">${esc(x.line)}</span>${headline(x)}</a></li>`;
+  return `<div class="groups">${Object.entries(fields).map(([key, f]) => `<div class="group"><h3>${esc(f.name)}</h3><ul class="rows">${projects.filter((x) => x.field === key).map(row).join("")}</ul></div>`).join("")}</div>
+<div class="more"><p>These are two picks from each field. The rest of my code is on GitHub.</p><p class="actions"><a class="btn btn-quiet" href="${p.profile.github}" ${ext}>${logo.github}More on GitHub</a><a class="btn btn-quiet" href="${p.profile.linkedin}" ${ext}>${logo.linkedin}Connect on LinkedIn</a></p></div>`;
 }
 
 function experience(x) {
@@ -126,7 +130,7 @@ function about() {
 function contact() {
   const c = p.profile;
   return `<section id="contact"><div class="wrap split"><div><h2>Get in touch</h2><p class="lede">${esc(c.availability)}. Tell me what you're building.</p>
-<ul class="ways"><li><span>Email</span><a href="mailto:${c.email}">${c.email}</a></li><li><span>Phone</span><a href="tel:${c.phone.replace(/ /g, "")}">${c.phone}</a></li><li><span>LinkedIn</span><a href="${c.linkedin}" ${ext}>ranbirkumar-ai</a></li><li><span>GitHub</span><a href="${c.github}" ${ext}>Ranbirkumar26</a></li><li><span>Resume</span><a href="/${c.resume}" ${ext}>Download the PDF</a></li></ul></div>
+<ul class="ways"><li><span>Email</span><a href="mailto:${c.email}">${c.email}</a></li><li><span>Phone</span><a href="tel:${c.phone.replace(/ /g, "")}">${c.phone}</a></li><li><span>LinkedIn</span><a href="${c.linkedin}" ${ext}>${logo.linkedin}ranbirkumar-ai</a></li><li><span>GitHub</span><a href="${c.github}" ${ext}>${logo.github}Ranbirkumar26</a></li><li><span>Resume</span><a href="/${c.resume}" ${ext}>Download the PDF</a></li></ul></div>
 <form id="contact-form" class="form" novalidate><div class="field"><label for="c-name">Name</label><input id="c-name" name="name" autocomplete="name" required maxlength="120"><p class="err" id="c-name-err"></p></div><div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required maxlength="200"><p class="err" id="c-email-err"></p></div><div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="message" rows="5" required maxlength="5000"></textarea><p class="err" id="c-msg-err"></p></div><div class="trap" aria-hidden="true"><label for="c-company">Company</label><input id="c-company" name="company" tabindex="-1" autocomplete="off"></div><button class="btn" type="submit">Send message</button><p class="form-state" id="form-state" role="status"></p></form></div></section>`;
 }
 

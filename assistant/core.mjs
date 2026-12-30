@@ -55,12 +55,18 @@ const STOP = new Set("a an and are as at be been but by can could did do does fo
 const stem = (w) => w.replace(/(ing|ed|es|s)$/, "");
 const words = (s) => norm(s).split(/[^a-z0-9+#]+/).filter((w) => w.length > 1 && !STOP.has(w)).map((w) => w.length > 4 ? stem(w) : w);
 
-const FIELD_WORDS = {
-  agents: /\b(agent|agents|agentic|autonomous ai|rag|retrieval|llms?|language models?|generative|genai|multi.?agent)\b/,
-  robotics: /\b(robot|robots|robotics|rovers?|embedded|edge|jetson|computer vision|cv|vision|image|drones?|hardware)\b/,
-  ml: /\b(machine learning|ml|data scien\w+|analytics|predictive|classical|explainab\w+|xai)\b/,
-  product: /\b(full.?stack|front.?end|back.?end|web|software (engineer|develop)\w*|sde|products?|commerce|java)\b/,
-};
+// First match wins, so the more specific topics come first. A topic can span
+// categories: DocQA is agentic, and vision work sits in robotics and deep learning.
+const FIELD_WORDS = [
+  { name: "deep learning", fields: ["dl"], re: /\b(deep learning|neural net\w*|few.?shot|vision.?language|vlms?|fine.?tun\w+)\b/ },
+  { name: "agent engineering", fields: ["agents", "ai"], re: /\b(agent|agents|agentic|autonomous ai|multi.?agent)\b/ },
+  { name: "AI and RAG", fields: ["ai", "agents"], re: /\b(rag|retrieval|llms?|language models?|generative|genai)\b/ },
+  { name: "computer vision", fields: ["robotics", "dl"], re: /\b(computer vision|cv|vision|image)\b/ },
+  { name: "robotics", fields: ["robotics"], re: /\b(robot|robots|robotics|rovers?|embedded|edge|jetson|drones?|hardware)\b/ },
+  { name: "machine learning", fields: ["ml", "dl"], re: /\b(machine learning|ml|data scien\w+|analytics|predictive|classical|explainab\w+|xai)\b/ },
+  { name: "web development", fields: ["web"], re: /\b(full.?stack|front.?end|back.?end|web|software (engineer|develop)\w*|sde|products?|commerce|java)\b/ },
+  { name: "energy and fitness", fields: ["applied"], re: /\b(energy|hvac|fitness)\b/ },
+];
 const PART_WORDS = [
   ["role", /\b(his (role|contribution|part|responsibilit\w+)|contribut\w+|responsib\w+|own(ed)?|did he (do|build)|what did ranbir (do|build))\b/],
   ["approach", /\b(architect\w*|how (does|did|do|is|was)|works?|design(ed)?|pipeline|approach|under the hood|built|implement\w*|technical(ly)?)\b/],
@@ -161,11 +167,11 @@ export function createAssistant(knowledge) {
       const used = projects.filter((c) => c.resume);
       return answerFrom("Ranbir works mainly in Python, with PyTorch, LangGraph, LangChain and RAG for AI, and YOLOv8 and NVIDIA Jetson for computer vision. On the backend he uses FastAPI, Java, SQL, PostgreSQL, Redis and pgvector. He tests and ships with pytest, CI, Docker, AWS, Git and LLM-as-judge.", used);
     }
-    const field = Object.entries(FIELD_WORDS).find(([, re]) => re.test(q))?.[0];
-    const pool = projects.filter((c) => field ? c.field === field : c.scale === 1).sort((a, b) => b.resume - a.resume);
+    const topic = FIELD_WORDS.find((t) => t.re.test(q));
+    const pool = topic ? topic.fields.flatMap((f) => projects.filter((c) => c.field === f)) : projects.filter((c) => c.scale === 1).sort((a, b) => b.resume - a.resume);
     const used = pool.slice(0, 7);
-    const lead = field ? `In ${knowledge.fields[field].name.replace(/^[A-Z](?![A-Z])/, (m) => m.toLowerCase())}, Ranbir's projects include` : `Ranbir's main projects are`;
-    return answerFrom(`${lead} ${list(used.map((c) => c.title))}. ${used.slice(0, 3).map((c) => `${c.title}: ${c.parts.result}`).join(" ")}${pool.length > used.length || !field ? ` The Work section lists all ${projects.length}.` : ""}`, used);
+    const lead = topic ? `In ${topic.name}, Ranbir's projects include` : `Ranbir's main projects are`;
+    return answerFrom(`${lead} ${list(used.map((c) => c.title))}. ${used.slice(0, 3).map((c) => `${c.title}: ${c.parts.result}`).join(" ")}${topic ? "" : ` The Work section lists ${projects.length} projects, and the rest are on his GitHub.`}`, used);
   }
 
   function answer(message, history = []) {
@@ -252,7 +258,7 @@ export function createAssistant(knowledge) {
       }
     }
     const asked = /\b(?:know|knows|experience (?:with|in|of)|used?|worked with|familiar with|skilled in|proficient in|expert in|certified in) ([a-z0-9+#. ]{2,30})/.exec(q);
-    if (asked && !tech.length && !search(asked[1], 1).some((r) => r.coverage > 0.6) && !Object.values(FIELD_WORDS).some((re) => re.test(q))) {
+    if (asked && !tech.length && !search(asked[1], 1).some((r) => r.coverage > 0.6) && !FIELD_WORDS.some((t) => t.re.test(q))) {
       return reply("unknown", `${asked[1].trim().replace(/^\w/, (m) => m.toUpperCase())} isn't listed in Ranbir's resume or portfolio. His documented skills include Python, PyTorch, LangGraph, FastAPI, Java, PostgreSQL, Docker and AWS.`);
     }
 
@@ -264,7 +270,7 @@ export function createAssistant(knowledge) {
     if (/\b(awards?|achievements?|accomplish\w*|competitions?|hackathons?|rank(ed|ing)?|finalist|won|wins?)\b/.test(q)) return overview("awards", q);
     if (/\b(experience|internships?|intern|jobs?|roles?|work history|career|companies|employ\w+|currently|right now|doing now)\b/.test(q)) return overview("experience", q);
     if (/\b(skills?|tech stack|technolog\w+|tools?|programming|languages?|frameworks?)\b/.test(q)) return overview("skills", q);
-    if (/\b(projects?|built|build|builds|made|portfolio|work(ed)? on|shipped)\b/.test(q) || Object.values(FIELD_WORDS).some((re) => re.test(q))) return overview("projects", q);
+    if (/\b(projects?|built|build|builds|made|portfolio|work(ed)? on|shipped)\b/.test(q) || FIELD_WORDS.some((t) => t.re.test(q))) return overview("projects", q);
     if (/^(hi|hello|hey|namaste|good (morning|afternoon|evening))\b/.test(q)) return reply("contact", "Hello. Ask me about Ranbir's projects, experience, skills or research.");
     if (/^(thanks|thank you|ok|okay|great|cool)\b/.test(q)) return reply("contact", "You're welcome. Ask me anything else about Ranbir's work.");
 

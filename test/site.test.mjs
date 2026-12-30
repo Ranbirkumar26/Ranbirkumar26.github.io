@@ -3,8 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { light, dark, pairs } from "../src/tokens.mjs";
-import { projects } from "../content/projects.mjs";
-import { roles } from "../content/profile.mjs";
+import { projects, fields } from "../content/projects.mjs";
+import { roles, profile } from "../content/profile.mjs";
 
 const root = new URL("../", import.meta.url).pathname;
 const dist = `${root}dist/`;
@@ -31,6 +31,20 @@ test("the Experience section and the assistant agree on roles and dates", () => 
 
 test("the home page has no Skills section or skill filter", () => {
   assert.doesNotMatch(html["index.html"], /id="skills"|data-skill|data-stack|data-clear-skill|class="plate/);
+});
+
+test("Work shows two projects per category, then GitHub and LinkedIn with logos", () => {
+  const work = html["index.html"].match(/<section id="work"[\s\S]*?<\/section>/)[0];
+  for (const [key, f] of Object.entries(fields)) {
+    assert.equal(projects.filter((x) => x.field === key).length, 2, key);
+    assert.ok(work.includes(`>${f.name}</h3>`), f.name);
+  }
+  assert.ok(projects.length <= 20);
+  assert.equal(work.match(/class="row"/g).length, projects.length);
+  for (const url of [profile.github, profile.linkedin]) {
+    const link = work.match(new RegExp(`<a[^>]+href="${url}"[\\s\\S]*?</a>`))?.[0];
+    assert.match(link || "", /<svg/, url);
+  }
 });
 
 test("internal links, anchors and files all resolve", () => {

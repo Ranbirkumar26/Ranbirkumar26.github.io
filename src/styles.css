@@ -94,12 +94,13 @@ main>.hero{padding-block:clamp(1.5rem,4vw,3.5rem) var(--s6)}
 .hero-map .note{margin-top:var(--s2)}
 
 /* Work list */
-.filters{display:flex;flex-wrap:wrap;gap:var(--s1);margin-bottom:var(--s4)}
-.filters button{min-height:2.75rem;padding:0 1rem;border:1.5px solid var(--control);border-radius:99px;background:none;color:var(--ink);font:500 .9375rem var(--body);cursor:pointer}
-.filters button:hover{border-color:var(--accent);color:var(--accent)}
-.filters [aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.filters [aria-pressed="true"]:hover{color:var(--bg);border-color:var(--ink)}
-.rows{border-top:1px solid var(--line)}
+.groups{border-bottom:1px solid var(--line)}
+.group{display:grid;grid-template-columns:minmax(0,.28fr) 1fr;gap:var(--s4);border-top:1px solid var(--line)}
+.group h3{padding-top:1.125rem;font:650 1rem/1.5 var(--body);letter-spacing:0}
+.group li:last-child .row{border-bottom:0}
+.logo{flex:none;width:1.25rem;height:1.25rem}
+.btn .logo,.foot .logo{margin-right:.5rem}
+.ways .logo{display:inline-block;margin-right:.5rem;vertical-align:-.25rem}
 .row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,.9fr);gap:var(--s4);align-items:baseline;padding:1.125rem 0;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .25s var(--ease),background-color .2s}
 .row-name{font-size:clamp(1.75rem,2.6vw,2.25rem);line-height:1;font-weight:800}
 .row-line{color:var(--muted)}
@@ -248,6 +249,7 @@ input::placeholder{color:var(--muted);opacity:1}
   .split{gap:var(--s5)}
   .hero-map{max-width:34rem;width:100%;margin-inline:auto}
   .story figure{max-width:26rem}
+  .group{grid-template-columns:1fr;gap:0}
   .row{grid-template-columns:1fr;gap:.25rem}
   .row-stat{text-align:left}
   .row-stat:empty{display:none}
@@ -270,4 +272,4 @@ input::placeholder{color:var(--muted);opacity:1}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 @media (forced-colors:active){.flow li::before{forced-color-adjust:none}}
-@media print{.top,.tabs,.ask,.form,.filters,.more{display:none}}
+@media print{.top,.tabs,.ask,.form,.more{display:none}}

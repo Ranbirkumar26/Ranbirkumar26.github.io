@@ -74,37 +74,6 @@ if (wheel) {
   select(shots.find((s) => s.dataset.slug === "iora-docqa"));
 }
 
-// Work list: main projects first, then everything, or one field.
-const rowsEl = $("#rows");
-if (rowsEl) {
-  const items = $$("li", rowsEl), filters = $(".filters"), showAll = $("#show-all"), count = $("#work-count");
-  let filter = "main";
-  const render = (announce) => {
-    let shown = 0;
-    for (const li of items) {
-      const ok = filter === "all" || (filter === "main" ? li.dataset.scale === "1" : li.dataset.field === filter);
-      li.hidden = !ok;
-      shown += ok;
-    }
-    $$("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === filter)));
-    showAll.hidden = filter !== "main";
-    if (announce) count.textContent = `${shown} projects shown`;
-  };
-  filters.hidden = false;
-  filters.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    filter = b.dataset.filter;
-    render(true);
-  });
-  showAll.addEventListener("click", () => {
-    filter = "all";
-    render(true);
-    $("a", items.find((li) => li.dataset.scale !== "1")).focus({ preventScroll: true });
-  });
-  render(false);
-}
-
 // Demo status comes from the scheduled check, never from a guess.
 const badges = $$("[data-health]");
 if (badges.length) {

@@ -26,7 +26,7 @@ export const about = [
 export const offHours = [
   { name: "Gym", text: "Strength training is the habit that sets the pace for the rest of the week. It also led to Agla Rep, a coach that judges each rep.", project: "agla-rep" },
   { name: "Cricket", text: "The reason the project map on this site is a wagon wheel, the chart commentators use to show where a batter scored." },
-  { name: "Cooking", text: "The foodie side leaks into the work, which is why there's a food-delivery model and a shared grocery cart in the list.", project: "craveconnect" },
+  { name: "Cooking", text: "The foodie side leaks into the work, which is why there's a food-delivery model in the list.", project: "craveconnect" },
 ];
 
 export const education = {
