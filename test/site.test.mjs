@@ -75,6 +75,13 @@ test("Projects shows two files per category, then GitHub and LinkedIn with logos
   }
 });
 
+test("every project links to its code on GitHub", () => {
+  for (const x of projects) {
+    const code = x.links.find((l) => l.label === "Code");
+    assert.match(code?.url || "", /^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/, x.name);
+    assert.ok(html[`work/${x.slug}/index.html`].includes(`href="${code.url}"`), x.name);
+  }
+});
 test("Skills counts come from the projects, and nothing is rated", () => {
   const page = html["skills/index.html"].match(/<article class="win"[\s\S]*<\/article>/)[0];
   for (const { name, skills } of skillGroups) {

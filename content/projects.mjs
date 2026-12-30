@@ -173,7 +173,7 @@ export const projects = [
     result: "Top 20 worldwide at the International Rover Challenge 2025, and an accepted paper that grew out of the terrain work.",
     metrics: [["60", "members led"], ["Top 20", "worldwide, IRC 2025"]],
     stack: ["Computer vision", "YOLOv8", "MiDaS", "Python", "Edge deployment"],
-    links: [],
+    links: [{ label: "Code", url: "https://github.com/TPK1208/Technocrats_Rover" }],
     log: [
       ["Mar 2024", "Joined Technocrats Robotics as a mechanical member"],
       ["Jan 2025", "20th worldwide at the International Rover Challenge, from more than 100 applying teams"],
