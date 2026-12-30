@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-29T23:32:05Z",
+  "checked": "2026-12-30T06:02:18Z",
   "docqa": {
     "state": "access_gated",
     "label": "access gated"
@@ -9,8 +9,8 @@
     "label": "API offline"
   },
   "craveconnect": {
-    "state": "sleeping",
-    "label": "sleeping demo"
+    "state": "public",
+    "label": "public demo"
   },
   "iamai_cms": {
     "state": "offline",
