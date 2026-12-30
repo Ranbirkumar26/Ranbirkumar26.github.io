@@ -1,7 +1,7 @@
 // Right-click menus for the desktop, its icons, the wheel and title bars. Text
 // and links inside windows keep the browser's own menu, where people expect to
 // copy, look up or open in a new tab.
-import { $, $$, rove } from "./dom.js";
+import { $, $$, phone, rove } from "./dom.js";
 import { openSearch } from "./search.js";
 import { toggleTheme } from "./theme.js";
 import { active } from "./wheel.js";
@@ -78,7 +78,7 @@ export function initMenus() {
   document.addEventListener("contextmenu", (e) => {
     if (box.contains(e.target)) return e.preventDefault();
     close();
-    const list = e.pointerType !== "touch" && entries(e.target);
+    const list = !phone.matches && e.pointerType !== "touch" && entries(e.target);
     if (!list) return;
     e.preventDefault();
     const keyed = e.button !== 2 && !e.ctrlKey, at = e.target.getBoundingClientRect();

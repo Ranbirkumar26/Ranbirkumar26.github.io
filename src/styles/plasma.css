@@ -20,9 +20,9 @@
   .folder .g{color:#0E4A70}
   .doc svg:first-child{filter:drop-shadow(0 1px 1px rgb(35 45 55/.25))}
 
-  .panel{position:fixed;inset:auto 0 0;z-index:30;display:flex;align-items:stretch;gap:.25rem;height:2.875rem;background:var(--raised);border-top:1px solid #B9BFC3;box-shadow:0 -1px 6px rgb(35 45 55/.12)}
+  .panel{position:fixed;inset:auto 0 0;z-index:30;display:flex;align-items:stretch;gap:.25rem;height:var(--bottom);background:var(--raised);border-top:1px solid #B9BFC3;box-shadow:0 -1px 6px rgb(35 45 55/.12)}
   .launcher{position:relative;display:grid}
-  .launcher>summary{display:grid;place-items:center;width:3.25rem;height:2.8125rem;list-style:none;cursor:pointer}
+  .launcher>summary{display:grid;place-items:center;width:3.25rem;height:calc(var(--bottom) - 1px);list-style:none;cursor:pointer}
   .launcher>summary::-webkit-details-marker{display:none}
   .launcher>summary .ballmark{width:1.75rem;height:1.75rem}
   .launcher[open]>summary,.launcher>summary:hover{background:var(--hover);box-shadow:inset 0 2px 0 #3DAEE9}

@@ -19,7 +19,7 @@
   .saver-view{visibility:visible;opacity:1;transition:opacity 1s .3s}
   .desk .stage{opacity:1}
   .stage>*{translate:var(--dx) calc(var(--dy) - 1rem);scale:var(--grow);transition-duration:1.4s;transition-timing-function:cubic-bezier(.3,0,.1,1)}
-  :is(.menubar,.dock,.panel,.icons,.windows,.notes,.desk .welcome,.desk .readout){visibility:hidden;opacity:0;transition:opacity .5s,visibility .5s}
+  :is(.menubar,.dock,.panel,.icons,.windows,.notes,.desk .welcome,.desk .readout,.home-bar,.home-apps,.phone-dock){visibility:hidden;opacity:0;transition:opacity .5s,visibility .5s}
   .shot{opacity:0}
   .shot.hit{opacity:.5}
   .shot.on{opacity:1}

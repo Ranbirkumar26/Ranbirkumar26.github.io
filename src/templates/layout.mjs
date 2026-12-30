@@ -14,7 +14,7 @@ export function layout({ title, description, path, window, open, assets, noindex
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' '${assets.themeHash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${API} https://raw.githubusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">

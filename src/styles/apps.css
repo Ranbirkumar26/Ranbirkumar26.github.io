@@ -112,7 +112,7 @@ html:not(.js) .job{padding-block:1.25rem}
 .paper-state{font-size:.8125rem;font-weight:600;color:var(--muted)}
 .is-in{color:var(--good)}
 
-/* Education, about, contact */
+/* Education and about */
 .degree{display:flex;align-items:center;gap:1.75rem;padding-bottom:1.5rem;margin-bottom:1.25rem;border-bottom:1px solid var(--line)}
 .degree .rank{font-size:4.5rem}
 .degree .rank span{display:block;margin-top:.375rem;font:500 .875rem/1 var(--ui);color:var(--muted)}
@@ -135,43 +135,7 @@ html:not(.js) .job{padding-block:1.25rem}
 .off{display:grid;gap:1.25rem;max-width:38rem}
 .off dt{font:800 1.75rem/1 var(--display)}
 .off dd{margin-top:.25rem;color:var(--muted)}
-.wide-side:has(.compose) .side{padding:1.25rem}
-.side .big+p{margin-top:.625rem;color:var(--muted);font-size:.875rem}
-.ways{display:grid;gap:.75rem;margin-top:1.25rem}
-.ways li{display:flex;gap:.625rem;font-size:.875rem}
-.ways .g{margin-top:.125rem}
-.ways span{display:block;color:var(--muted);font-size:.8125rem}
-.ways a{overflow-wrap:anywhere}
-.compose{display:flex;flex-direction:column;height:100%;margin:-.5rem 0 0}
-.to,.field{display:grid;grid-template-columns:5rem 1fr;align-items:center;padding-block:.5rem;border-bottom:1px solid var(--line)}
-.to span,.field label{color:var(--muted);font-size:.875rem}
-.field :is(input,textarea){width:100%;padding:.4rem .625rem;border:1px solid var(--control);border-radius:var(--r-control);background:var(--input);resize:none}
-.field [aria-invalid="true"]{border-color:var(--accent)}
-.field-msg{flex:1;grid-template-rows:1fr auto;border-bottom:0}
-.field-msg label{align-self:start;padding-top:.4rem}
-.field-msg textarea{height:100%;min-height:8rem}
-.err{grid-column:2;color:var(--accent);font-size:.8125rem}
-.err:empty{display:none}
-.trap{position:absolute;left:-999rem}
-.send{display:flex;align-items:center;gap:1rem;padding-top:.75rem}
-.form-state{font-size:.875rem;color:var(--muted)}
-.form-state.good{color:var(--good)}
-.form-state.bad{color:var(--accent)}
 
-/* Assistant */
-.chat .pane-host{display:flex;flex-direction:column;padding:0;overflow:hidden}
-.ask-log{flex:1;display:flex;flex-direction:column;gap:.75rem;padding:1.125rem;overflow-y:auto;overscroll-behavior:contain}
-.ask-intro{color:var(--muted)}
-.ask-ideas{display:grid;gap:.5rem;justify-items:start}
-.ask-ideas button{min-height:2.25rem;padding:.35rem .875rem;border:1px solid var(--control);border-radius:var(--r-bubble);background:none;text-align:left}
-.ask-ideas button:hover{border-color:var(--accent);background:var(--accent-soft)}
-.me{align-self:flex-end;max-width:85%;padding:.5rem .875rem;border-radius:var(--r-bubble);background:var(--accent);color:var(--accent-ink)}
-.it{align-self:flex-start;max-width:92%;padding:.5rem .875rem;border-radius:var(--r-bubble);background:var(--raised);white-space:pre-line;overflow-wrap:anywhere}
-.it.wait{color:var(--muted)}
-.it.bad{color:var(--accent)}
-.from{display:block;margin-top:.375rem;font-size:.8125rem;color:var(--muted)}
-.ask-form{display:flex;gap:.5rem;padding:.75rem;border-top:1px solid var(--line)}
-.ask-form input{flex:1;min-width:0;padding:.4rem .75rem;border:1px solid var(--control);border-radius:var(--r-control);background:var(--input)}
 .lost{display:grid;align-content:center;min-height:100%}
 .lost h1{font:850 2.75rem/.95 var(--display)}
 .lost .lede{margin-top:.625rem;color:var(--muted)}
@@ -196,13 +160,6 @@ html:not(.js) .job{padding-block:1.25rem}
   .cabinet .see,.shelf .see{margin-top:0}
   .about{grid-template-columns:minmax(0,1fr);gap:1.25rem}
   .about img{width:100%;aspect-ratio:16/10;object-position:50% 8%}
-  /* Contact scrolls as one page: details, then the form. */
-  .win-body:has(.compose){display:block;overflow:auto}
-  .win-body:has(.compose) .pane-host{overflow:visible}
-  .wide-side:has(.compose) .side{padding:1.25rem 1.5rem}
-  .ways{display:flex;flex-wrap:wrap;gap:.625rem 1.5rem;margin-top:.875rem}
-  .ways span{display:none}
-  .compose{height:auto}
 }
 @container win (max-width:560px){
   .pane-host{padding:1.125rem}
@@ -211,8 +168,6 @@ html:not(.js) .job{padding-block:1.25rem}
   .cells{grid-row:2;grid-column:1/-1}
   .work-head .doc{--s:3.75rem}
   .degree{flex-wrap:wrap;gap:1rem}
-  .to,.field{grid-template-columns:minmax(0,1fr);gap:.25rem}
-  .err{grid-column:1}
   .log li{grid-template-columns:minmax(0,1fr);gap:0}
 }
 @container win (max-width:420px){

@@ -1,0 +1,14 @@
+/* Ask */
+.chat .pane-host{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.ask-log{flex:1;display:flex;flex-direction:column;gap:.75rem;padding:1.125rem;overflow-y:auto;overscroll-behavior:contain}
+.ask-intro{color:var(--muted)}
+.ask-ideas{display:grid;gap:.5rem;justify-items:start}
+.ask-ideas button{min-height:2.25rem;padding:.35rem .875rem;border:1px solid var(--control);border-radius:var(--r-bubble);background:none;text-align:left}
+.ask-ideas button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.me{align-self:flex-end;max-width:85%;padding:.5rem .875rem;border-radius:var(--r-bubble);background:var(--accent);color:var(--accent-ink)}
+.it{align-self:flex-start;max-width:92%;padding:.5rem .875rem;border-radius:var(--r-bubble);background:var(--raised);white-space:pre-line;overflow-wrap:anywhere}
+.it.wait{color:var(--muted)}
+.it.bad{color:var(--accent)}
+.from{display:block;margin-top:.375rem;font-size:.8125rem;color:var(--muted)}
+.ask-form{display:flex;gap:.5rem;padding:.75rem;border-top:1px solid var(--line)}
+.ask-form input{flex:1;min-width:0;padding:.4rem .75rem;border:1px solid var(--control);border-radius:var(--r-control);background:var(--input)}

@@ -21,6 +21,6 @@ export function skillsWindow(app) {
   return win({
     ...app, title: app.name, icon: appTile(app),
     tools: switcher("Skill groups", skillGroups.map((g, i) => [id(i), esc(g.name)])),
-    main: skillGroups.map((g, i) => panel(id(i), i, `<h2 class="sr">${esc(g.name)}</h2><p class="skill-key">Each square is one of the ${projects.length} projects on this desktop. Pick a skill to see which ones used it.</p><ul class="skills">${[...g.skills].sort((a, b) => uses(b) - uses(a)).map(row).join("")}</ul>`)).join(""),
+    main: skillGroups.map((g, i) => panel(id(i), i, `<h2 class="sr">${esc(g.name)}</h2><p class="skill-key">Each square is one of the ${projects.length} projects on this site. Pick a skill to see which ones used it.</p><ul class="skills">${[...g.skills].sort((a, b) => uses(b) - uses(a)).map(row).join("")}</ul>`)).join(""),
   });
 }

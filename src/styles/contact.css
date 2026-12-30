@@ -1,0 +1,36 @@
+/* Contact: travels with its window, like the other apps that only one page needs. */
+.wide-side:has(.compose) .side{padding:1.25rem}
+.side .big+p{margin-top:.625rem;color:var(--muted);font-size:.875rem}
+.ways{display:grid;gap:.75rem;margin-top:1.25rem}
+.ways li{display:flex;gap:.625rem;font-size:.875rem}
+.ways .g{margin-top:.125rem}
+.ways span{display:block;color:var(--muted);font-size:.8125rem}
+.ways a{overflow-wrap:anywhere}
+.compose{display:flex;flex-direction:column;height:100%;margin:-.5rem 0 0}
+.to,.field{display:grid;grid-template-columns:5rem 1fr;align-items:center;padding-block:.5rem;border-bottom:1px solid var(--line)}
+.to span,.field label{color:var(--muted);font-size:.875rem}
+.field :is(input,textarea){width:100%;padding:.4rem .625rem;border:1px solid var(--control);border-radius:var(--r-control);background:var(--input);resize:none}
+.field [aria-invalid="true"]{border-color:var(--accent)}
+.field-msg{flex:1;grid-template-rows:1fr auto;border-bottom:0}
+.field-msg label{align-self:start;padding-top:.4rem}
+.field-msg textarea{height:100%;min-height:8rem}
+.err{grid-column:2;color:var(--accent);font-size:.8125rem}
+.err:empty{display:none}
+.trap{position:absolute;left:-999rem}
+.send{display:flex;align-items:center;gap:1rem;padding-top:.75rem}
+.form-state{font-size:.875rem;color:var(--muted)}
+.form-state.good{color:var(--good)}
+.form-state.bad{color:var(--accent)}
+@container win (max-width:680px){
+  /* One page to scroll: details, then the form. */
+  .win-body:has(.compose){display:block;overflow:auto}
+  .win-body:has(.compose) .pane-host{overflow:visible}
+  .wide-side:has(.compose) .side{padding:1.25rem 1.5rem}
+  .ways{display:flex;flex-wrap:wrap;gap:.625rem 1.5rem;margin-top:.875rem}
+  .ways span{display:none}
+  .compose{height:auto}
+}
+@container win (max-width:560px){
+  .to,.field{grid-template-columns:minmax(0,1fr);gap:.25rem}
+  .err{grid-column:1}
+}

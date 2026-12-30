@@ -13,7 +13,7 @@
     linear-gradient(180deg,#141C34,#0B101C 45%,#080B14)}
   .stands{display:block;width:calc(var(--wheel)*3.45);aspect-ratio:1;background:var(--stands) center/contain no-repeat;pointer-events:none}
   .welcome::before{content:"";position:absolute;inset:-4rem -3rem -4rem -5rem;z-index:-1;background:radial-gradient(closest-side,rgb(14 20 35/.95) 62%,transparent)}
-  .stage{grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden;inset:-1.875rem 0 -5.75rem;padding:1.875rem 0 5.75rem}
+  .stage{grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden;inset:calc(var(--top)*-1) 0 calc(var(--bottom)*-1);padding:var(--top) 0 var(--bottom)}
   .turf{filter:drop-shadow(0 0 26px rgb(150 220 185/.28))}
   .welcome{left:clamp(1.5rem,3.4vw,3.25rem)}
   .readout{border-radius:12px;background:rgb(16 21 33/.72)}
@@ -30,7 +30,7 @@
   .folder .g{color:#1D5C93}
   .doc svg:first-child{filter:drop-shadow(0 2px 4px rgb(0 0 0/.3))}
 
-  .menubar{position:fixed;inset:0 0 auto;z-index:30;display:flex;justify-content:space-between;height:1.875rem;padding:0 .625rem;background:rgb(14 18 29/.78);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);font-size:.8125rem;font-weight:500}
+  .menubar{position:fixed;inset:0 0 auto;z-index:30;display:flex;justify-content:space-between;height:var(--top);padding:0 .625rem;background:rgb(14 18 29/.78);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);font-size:.8125rem;font-weight:500}
   .menus,.status{display:flex;align-items:center}
   .front{padding:0 .625rem;font-weight:700}
   .menu{position:relative;height:100%}

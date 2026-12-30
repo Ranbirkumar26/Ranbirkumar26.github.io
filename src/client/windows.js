@@ -5,7 +5,10 @@
 // History: opening and closing add an entry, so Back undoes either. Focusing,
 // moving and minimising only update the current entry. Each entry carries the
 // full layout, which is also what brings the desk back after a reload.
-import { $, $$, calm, os } from "./dom.js";
+//
+// On a phone phone.css makes every window fill the screen, and closing one means
+// going back: the button there retraces the history instead of adding to it.
+import { $, $$, calm, os, phone } from "./dom.js";
 import { centre, half, inside, move, resize, tile, zone } from "./geometry.js";
 
 const desk = $("#main"), layer = $("#windows"), root = document.documentElement;
@@ -15,6 +18,7 @@ const waits = new Map(); // url -> window still loading
 let order = []; // open windows, back to front
 let hiddenByDesk = [], travel = 0, ready = Promise.resolve(), mount = () => {};
 
+const WIDE = 1100; // on a narrower desk windows open full size
 const area = () => ({ w: desk.clientWidth, h: desk.clientHeight });
 const front = () => order.findLast((r) => !r.min);
 const isApp = (path) => /^\/(work\/)?[\w-]+\/$/.test(path);
@@ -78,6 +82,9 @@ const sync = (parent, nodes) => { if (nodes.length !== parent.children.length ||
 function render() {
   const top = front();
   order.forEach((rec, i) => {
+    const under = order.slice(0, i).findLast((r) => !r.min)?.title || "Home", shut = $(".close", rec.el);
+    shut.dataset.to = under;
+    shut.setAttribute("aria-label", phone.matches ? `Back to ${under}` : `Close ${rec.title}`);
     rec.el.style.zIndex = i + 1;
     rec.el.classList.toggle("is-front", rec === top);
     if (rec !== top) rec.el.classList.add("placed");
@@ -99,15 +106,17 @@ function render() {
   $("[data-win-act=max]").textContent = top?.max ? "Restore size" : "Maximise";
   $("[data-win-list]").replaceChildren(...opened.map((r) => Object.assign(document.createElement("a"), { href: r.url, textContent: r.title })));
 }
-function commit(push) {
+function commit(push, opened) {
   const url = front()?.url || "/", here = url === location.pathname ? location.pathname + location.search + location.hash : url;
-  const state = { wins: order.map(({ url, rect, step, snap, min, max }) => ({ url, rect, step, snap, min, max })) };
+  const state = { opened: push ? opened : history.state?.opened, wins: order.map(({ url, rect, step, snap, min, max }) => ({ url, rect, step, snap, min, max })) };
   history[push ? "pushState" : "replaceState"](state, "", here);
 }
 
 /* Motion. The two systems move differently: springy from the icon, or a glide. */
 function towards(rec, target) {
   const w = rec.el.getBoundingClientRect(), t = target?.getBoundingClientRect();
+  // One phone screen leads to the next, so it comes in from the side.
+  if (phone.matches && root.dataset.theme === "dark" && (!target?.isConnected || target.closest(".win"))) return { transform: "translateX(100%)" };
   if (root.dataset.theme === "light" && !rec.min) return { opacity: 0, transform: "translateY(12px)" };
   if (!t?.width) return { opacity: 0, transform: "scale(.92)" };
   return { opacity: 0, transform: `translate(${t.x + t.width / 2 - w.x - w.width / 2}px,${t.y + t.height / 2 - w.y - w.height / 2}px) scale(${Math.max(.06, t.width / w.width)})` };
@@ -151,6 +160,7 @@ function activate(rec, from) {
 }
 function show(rec, opener, waited) {
   rec.min = false;
+  if (area().w < WIDE) rec.max = true;
   rec.since = performance.now();
   rec.opener = opener;
   rec.step = order.filter((r) => !r.min).length;
@@ -170,6 +180,7 @@ function hold(url, wait) {
   if (!known) return;
   const [title, w, h] = known, el = $("#waiting").content.firstElementChild.cloneNode(true);
   $(".bar-title span", el).textContent = title;
+  $(".close", el).dataset.to = front()?.title || "Home";
   $(".close", el).addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); wait.off = true; el.remove(); render(); focusFront(); });
   place({ el }, centre([w, h], area(), order.filter((r) => !r.min).length));
   wait.el = el;
@@ -201,16 +212,21 @@ export async function go(href, opener) {
     await ready;
     const rec = await load(url);
     if (trip !== travel || wait.off) return; // Back or Close was pressed while the page loaded
-    if (order.includes(rec)) { activate(rec); commit(); } else {
+    if (order.includes(rec)) {
+      const turned = phone.matches && rec !== front();
+      activate(rec);
+      commit(turned, turned);
+    } else {
       hiddenByDesk = [];
       show(rec, opener, Boolean(wait.el));
       wait.el?.remove();
       render();
-      commit(true);
+      commit(true, true);
       document.dispatchEvent(new Event("appopen"));
     }
-    // Ask starts at its question box; everything else at the window itself.
-    ($("[data-focus]", rec.el) || rec.el).focus({ preventScroll: true });
+    // Ask starts at its question box; everything else at the window itself. On a
+    // phone that would cover half the screen with a keyboard.
+    (!phone.matches && $("[data-focus]", rec.el) || rec.el).focus({ preventScroll: true });
     if (hash) point(rec.el, hash.slice(1));
   } catch { if (!wait.off) location.href = href; } finally {
     clearTimeout(timer);
@@ -224,10 +240,11 @@ function drop(rec) {
   leave(rec, target, () => { if (!order.includes(rec)) rec.el.remove(); });
 }
 function close(rec) {
+  if (phone.matches && history.state?.opened) return history.back();
   drop(rec);
   rec.max = false;
   render();
-  commit(true);
+  commit(!phone.matches);
   focusFront(rec.opener);
 }
 function tuck(rec) {
@@ -270,7 +287,7 @@ export function act(name, rec = front()) {
 export function showDesktop() {
   const seen = order.filter((r) => !r.min);
   if (seen.length) { seen.forEach(tuck); hiddenByDesk = seen; } else hiddenByDesk.slice().forEach((r) => { if (order.includes(r)) activate(r); });
-  commit();
+  commit(phone.matches);
   focusFront();
 }
 
@@ -312,12 +329,12 @@ function bind(rec) {
   const raiseThis = () => { if (order.includes(rec) && rec !== front() && !rec.min) { activate(rec); commit(); } };
   el.addEventListener("pointerdown", raiseThis, true);
   el.addEventListener("focusin", raiseThis);
-  $(".bar", el).addEventListener("dblclick", (e) => { if (!e.target.closest("a, button")) maximise(rec); });
+  $(".bar", el).addEventListener("dblclick", (e) => { if (!phone.matches && !e.target.closest("a, button")) maximise(rec); });
   $(".min", el).addEventListener("click", () => minimise(rec));
   $(".max", el).addEventListener("click", () => maximise(rec));
   el.addEventListener("pointerdown", (e) => {
     const dir = e.target.dataset.dir;
-    if (e.button || (!dir && (!e.target.closest(".bar, .tools") || e.target.closest("a, button, .seg, .view")))) return;
+    if (phone.matches || e.button || (!dir && (!e.target.closest(".bar, .tools") || e.target.closest("a, button, .seg, .view")))) return;
     if (dir && rec.max) return;
     const grip = e.target, before = rec.rect;
     let start = current(rec), moved = false, target = null;
@@ -386,7 +403,7 @@ export function initWindows(mountWindow) {
   if (el?.dataset.win === "lost") return; // the 404 page is only a page
   if (el) {
     const rec = Object.assign(adopt(el, document.title), { mounted: true, since: 0 }), saved = wins?.find((w) => w.url === rec.url);
-    if (saved) Object.assign(rec, { rect: saved.rect, step: saved.step, snap: saved.snap, max: saved.max });
+    if (saved) Object.assign(rec, { rect: saved.rect, step: saved.step, snap: saved.snap, max: saved.max }); else rec.max = area().w < WIDE;
     order = [rec];
     place(rec, spot(rec));
     render();

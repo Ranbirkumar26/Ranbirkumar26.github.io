@@ -1,6 +1,6 @@
 // Achievement cards. One soon after arriving, then at most one every ninety
 // seconds and only as apps are opened. The bell turns them off for good.
-import { $, $$ } from "./dom.js";
+import { $, $$, phone } from "./dom.js";
 import { nextFact } from "./facts.js";
 
 const FIRST = 5000, GAP = 90000, STAY = 10000;
@@ -13,6 +13,8 @@ export function initNotes(started) {
   let quiet = read(localStorage, "quiet") === "1", last = Number(read(sessionStorage, "noted")) || 0;
 
   function show() {
+    // An app fills a phone, so a card would lie on top of its Back button.
+    if (phone.matches && $("#main").hasAttribute("data-busy")) return box.replaceChildren();
     if (quiet || document.hidden || root.classList.contains("saver") || Date.now() - last < GAP) return;
     write(sessionStorage, "noted", last = Date.now());
     const fact = nextFact(), card = $("#note-card").content.firstElementChild.cloneNode(true);
