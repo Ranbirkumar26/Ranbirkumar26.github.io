@@ -109,8 +109,24 @@ main:focus,.win:focus{outline:none}
 .doc-web{--k:var(--k-web)}.doc-robotics{--k:var(--k-robotics)}.doc-applied{--k:var(--k-applied)}.doc-pdf{--k:var(--leather)}
 
 /* Windows */
-.windows{position:absolute;inset:0;pointer-events:none}
+.windows{position:absolute;inset:0;z-index:2;pointer-events:none}
 .win{position:absolute;inset:0;margin:auto;display:grid;width:min(var(--w),100% - 2rem);height:min(var(--h),100% - 1.5rem);background:var(--win);pointer-events:auto;animation:open var(--open) both}
+/* Windows the script has moved are animated from there, not from CSS. */
+:root[data-theme] .win.placed{animation:none;transform-origin:50% 50%}
+:root[data-theme] .win.is-max{inset:0!important;width:100%!important;height:100%!important;border-radius:0}
+.win.is-max :is(.bar,.tools,.win-body){border-radius:0!important}
+.grip{position:absolute}
+.grip:is([data-dir=n],[data-dir=s]){left:10px;right:10px;height:6px;cursor:ns-resize}
+.grip:is([data-dir=e],[data-dir=w]){top:10px;bottom:10px;width:6px;cursor:ew-resize}
+.grip[data-dir^=n]{top:-3px}.grip[data-dir^=s]{bottom:-3px}.grip[data-dir$=e]{right:-3px}.grip[data-dir$=w]{left:-3px}
+.grip:is([data-dir=ne],[data-dir=nw],[data-dir=se],[data-dir=sw]){width:14px;height:14px}
+.grip:is([data-dir=ne],[data-dir=sw]){cursor:nesw-resize}
+.grip:is([data-dir=nw],[data-dir=se]){cursor:nwse-resize}
+.is-max .grip{display:none}
+.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.dragging .win{pointer-events:none}
+html:not(.js) :is(.min,.max,[data-win-act]),[data-win=lost] :is(.min,.max){display:none}
+.bar,.tools{touch-action:none}
 .bar{display:flex;align-items:center;min-width:0;user-select:none;-webkit-user-select:none}
 .ctl{display:flex;align-items:center;flex:none}
 .c{display:grid;place-items:center;padding:0;border:0;background:none;color:inherit}

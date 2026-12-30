@@ -69,6 +69,15 @@
   .c .g{width:.5625rem;height:.5625rem;stroke-width:4;opacity:0}
   .ctl:is(:hover,:focus-within) .g{opacity:1}
   .close{background:#FF5F57}.min{background:#FEBC2E}.max{background:#28C840}
+  .placed:not(.is-front){box-shadow:0 0 0 .5px rgb(0 0 0/.8),inset 0 0 0 1px rgb(255 255 255/.1),0 12px 34px rgb(0 0 0/.45)}
+  .placed:not(.is-front,:hover) .c{background:#5B606D}
+  .placed:not(.is-front) .bar-title{color:var(--muted)}
+  .dock-shelf{display:contents}
+  .dock-shelf .dock-item{align-self:center}
+  .dock-shelf :is(.tile,.folder,.doc){--s:2.75rem}
+  .menu-list button:disabled{color:var(--muted);opacity:.6;background:none}
+  .win-list{display:grid}
+  .win-list:not(:empty){margin-top:.3rem;padding-top:.3rem;border-top:1px solid rgb(255 255 255/.14)}
   .seg{display:flex;padding:2px;border-radius:7px;background:rgb(0 0 0/.28)}
   .seg a{padding:.22rem .8rem;border-radius:5px;font-size:.8125rem;font-weight:550;text-decoration:none;white-space:nowrap}
   .seg .on{background:#5B606D;box-shadow:0 1px 2px rgb(0 0 0/.4)}

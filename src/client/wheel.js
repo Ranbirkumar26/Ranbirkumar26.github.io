@@ -1,6 +1,7 @@
 // The pointer picks the nearest shot by angle, so nobody has to hit a thin
 // target. A mouse click opens it; a tap selects, then the caption is the link.
 import { $, $$ } from "./dom.js";
+import { go } from "./windows.js";
 
 export function initWheel() {
   const wheel = $("#wheel");
@@ -28,11 +29,13 @@ export function initWheel() {
   };
   svg.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") select(nearest(e)); });
   svg.addEventListener("click", (e) => {
+    // Enter on a focused shot has no position; the link itself is right.
+    if (!e.detail) return;
     const shot = nearest(e);
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     if (!shot) return;
-    if (e.pointerType === "mouse") location.href = shot.getAttribute("href");
+    if (e.pointerType === "mouse") go(shot.getAttribute("href"), shot);
     else select(shot);
   });
   select(shots.find((s) => s.dataset.slug === "iora-docqa"));

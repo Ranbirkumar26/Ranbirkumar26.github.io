@@ -1,46 +1,9 @@
-// Drives the built site in a real browser, in both desktops. Uses the Chrome
-// already on the machine (and on GitHub's runners), so nothing is downloaded.
-import { after, before, describe, test } from "node:test";
+// The two desktops: what each shows, its menus, and the apps inside windows.
+import { describe } from "node:test";
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { extname } from "node:path";
-import { chromium } from "playwright-core";
+import { base, each, frontId } from "./browser.mjs";
 
-const dist = new URL("../dist/", import.meta.url);
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json" };
-let browser, server, base;
-
-before(async () => {
-  server = createServer(async (req, res) => {
-    const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    try {
-      const body = await readFile(new URL(`.${path.endsWith("/") ? `${path}index.html` : path}`, dist));
-      res.writeHead(200, { "Content-Type": types[extname(path)] || (path.endsWith("/") ? "text/html" : "application/octet-stream") }).end(body);
-    } catch { res.writeHead(404).end(); }
-  });
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  base = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ channel: "chrome" });
-});
-after(async () => { await browser?.close(); server?.close(); });
-
-async function open(path, theme, options = {}) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme, reducedMotion: "reduce", ...options });
-  // The live backend and status file are other tests' business.
-  await context.route((url) => url.origin !== base, (route) => route.abort());
-  const page = await context.newPage();
-  page.errors = [];
-  page.on("pageerror", (e) => page.errors.push(e.message));
-  await page.goto(base + path);
-  return page;
-}
-const each = (name, run) => { for (const theme of ["dark", "light"]) test(`${theme}: ${name}`, async () => { const pages = []; await run(theme, async (...a) => { const p = await open(...a); pages.push(p); return p; }); for (const p of pages) { assert.deepEqual(p.errors, []); await p.context().close(); } }); };
-const frontId = (page) => page.locator(".win").getAttribute("data-win");
-
-// Each test has its own browser profile, so two can run at once; more
-// than that starves slower machines and makes clicks time out.
-describe("desktop", { concurrency: 2 }, () => {
+describe("desktop", () => {
   each("the first screen offers the work and the resume", async (theme, go) => {
     const page = await go("/", theme);
     assert.equal(await page.locator(".win").count(), 0);

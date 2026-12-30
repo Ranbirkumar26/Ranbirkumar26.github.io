@@ -6,6 +6,8 @@ import { shell } from "./shell.mjs";
 const API = process.env.API_BASE || "https://ranbir-portfolio-backend.onrender.com";
 const STATUS = "https://raw.githubusercontent.com/Ranbirkumar26/Ranbirkumar26.github.io/master/status.json";
 
+export const homeTitle = "Ranbir Kumar: AI agents and robotics";
+
 export function layout({ title, description, path, window, open, assets, noindex, after = "" }) {
   const url = profile.site.replace(/\/$/, "") + path;
   return `<!doctype html>
@@ -26,7 +28,7 @@ ${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" hr
 <link rel="stylesheet" href="/${assets.css}">
 <script type="module" src="/${assets.js}"></script>
 </head>
-<body data-api="${API}" data-status="${STATUS}" data-assistant="/${assets.assistant}">
+<body data-title="${homeTitle}" data-api="${API}" data-status="${STATUS}" data-assistant="/${assets.assistant}">
 <a class="skip" href="#main">Skip to content</a>
 ${shell({ window, open })}
 ${after}</body>

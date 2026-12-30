@@ -9,6 +9,7 @@ import { wheel } from "./wheel.mjs";
 const c = p.profile;
 const menu = (label, items, cls = "") => `<details class="menu ${cls}" name="menubar"><summary>${label}</summary><div class="menu-list">${items.join("")}</div></details>`;
 const item = (href, text, attrs = "") => `<a href="${href}"${attrs ? ` ${attrs}` : ""}>${text}</a>`;
+const act = (name, text) => `<button type="button" data-win-act="${name}">${text}</button>`;
 const themeButton = (cls) => `<button class="${cls}" type="button" data-theme-toggle aria-label="Switch desktop">${glyph("moon", "g to-dark")}${glyph("sun", "g to-light")}</button>`;
 const clock = `<time class="clock" data-clock></time>`;
 
@@ -17,14 +18,14 @@ function menubar(title) {
 ${menu(`${ball}<span class="sr">Ranbir Kumar</span>`, [item("/about/", "About Ranbir"), item(`/${c.resume}`, "Open resume", ext), `<hr>`, `<button type="button" data-theme-toggle>Switch to the light desktop</button>`], "menu-ball")}
 <strong class="front" data-front>${esc(title)}</strong>
 ${menu("Go", apps.map((a) => item(a.url, `${glyph(a.icon)}${esc(a.name)}`)))}
-${menu("Window", [item("/", "Show desktop")])}
+${menu("Window", [act("min", "Minimise"), act("max", "Maximise"), act("close", "Close window"), `<hr>`, item("/", "Show desktop"), `<div class="win-list" data-win-list></div>`])}
 ${menu("Help", [item("/ask/", "Ask a question"), item("/contact/", "Get in touch"), `<hr>`, item(c.github, `${glyph("github")}GitHub`, ext), item(c.linkedin, `${glyph("linkedin")}LinkedIn`, ext)])}
 </div><div class="status">${themeButton("stat")}${clock}</div></header>`;
 }
 
 function dock(open) {
   const link = (href, tile, name, attrs) => `<a class="dock-item" href="${href}" ${attrs}>${tile}<span class="dock-name">${name}</span></a>`;
-  return `<nav class="dock" aria-label="Dock"><div class="dock-bar">${apps.map((a) => link(a.url, appTile(a), a.name, `data-app="${a.id}"${open === a.id ? ` data-open` : ""}`)).join("")}<span class="dock-rule"></span>${link(c.github, linkTile("github"), "GitHub", ext)}${link(c.linkedin, linkTile("linkedin"), "LinkedIn", ext)}</div></nav>`;
+  return `<nav class="dock" aria-label="Dock"><div class="dock-bar">${apps.map((a) => link(a.url, appTile(a), a.name, `data-app="${a.id}"${open === a.id ? ` data-open` : ""}`)).join("")}<span class="dock-rule"></span><span class="dock-shelf" data-shelf></span>${link(c.github, linkTile("github"), "GitHub", ext)}${link(c.linkedin, linkTile("linkedin"), "LinkedIn", ext)}</div></nav>`;
 }
 
 function panel(open) {

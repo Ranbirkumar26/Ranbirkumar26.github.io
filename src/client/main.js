@@ -8,15 +8,23 @@ import { initShell } from "./shell.js";
 import { initSwitchers } from "./switcher.js";
 import { initTheme } from "./theme.js";
 import { initWheel } from "./wheel.js";
+import { initWindows } from "./windows.js";
+
+// Everything a window needs, whether it came with the page or was opened later.
+function mount(scope) {
+  initSwitchers(scope);
+  initProjects(scope);
+  initDemoStatus(scope);
+  initContact(scope);
+  initAssistant(scope);
+}
 
 const old = location.pathname === "/" && legacy[location.hash.slice(1)];
 if (old) location.replace(old);
-
-initTheme();
-initShell();
-initWheel();
-initSwitchers();
-initProjects();
-initDemoStatus();
-initContact();
-initAssistant();
+else {
+  initTheme();
+  initShell();
+  initWheel();
+  mount(document);
+  initWindows(mount);
+}

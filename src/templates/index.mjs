@@ -3,7 +3,7 @@
 import { apps } from "../apps.mjs";
 import { profile as c } from "../../content/profile.mjs";
 import { projects } from "../../content/projects.mjs";
-import { layout } from "./layout.mjs";
+import { homeTitle, layout } from "./layout.mjs";
 import { appTile, ball, file } from "./icons.mjs";
 import { win } from "./window.mjs";
 import { aboutWindow } from "./apps/about.mjs";
@@ -23,7 +23,7 @@ export function pages(assets) {
   const person = { "@context": "https://schema.org", "@type": "Person", name: c.name, url: c.site, jobTitle: "AI Agent Intern", worksFor: { "@type": "Organization", name: "Lexsi Labs" }, alumniOf: "Vellore Institute of Technology, Chennai", sameAs: [c.github, c.linkedin] };
   return [
     { path: "/", html: layout({
-      title: "Ranbir Kumar: AI agents and robotics", path: "/", assets,
+      title: homeTitle, path: "/", assets,
       description: "Ranbir Kumar builds AI agents, RAG systems and robots. AI Agent Intern at Lexsi Labs, Rover Lead at Technocrats Robotics, VIT Chennai.",
       after: `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, "\\u003c")}</script>\n`,
     }) },

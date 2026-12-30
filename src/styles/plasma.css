@@ -44,6 +44,8 @@
   .task :is(.tile,.folder,.doc){--s:1.625rem}
   .task:hover{background:var(--hover)}
   .task.on{background:rgb(61 174 233/.2);box-shadow:inset 0 2px 0 #3DAEE9}
+  .task.is-min{color:var(--muted)}
+  .task.is-min>:first-child{opacity:.6}
   .tray{display:flex;align-items:stretch}
   .tray-item{display:grid;place-items:center;width:2.5rem;border:0;background:none}
   .tray-item:hover{background:var(--hover)}
@@ -61,6 +63,8 @@
   .min{order:1}.max{order:2}.close{order:3}
   .c:hover{background:#C5CDD2;color:var(--ink)}
   .close:hover{background:#C9333F;color:#fff}
+  .placed:not(.is-front){box-shadow:0 4px 14px rgb(35 45 55/.24)}
+  .placed:not(.is-front) .bar{background:var(--raised);color:var(--muted)}
   .tools{padding:.3125rem .5rem;border-bottom:1px solid var(--line);background:var(--raised)}
   .bar:has(+.tools:empty){border-bottom:1px solid var(--line)}
   .win-body{grid-row:3}

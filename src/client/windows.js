@@ -1,0 +1,331 @@
+// The window manager. Every app is a real page, so opening one means fetching
+// that page and lifting its window onto this desk. If anything fails, the
+// browser simply follows the link.
+//
+// History: opening and closing add an entry, so Back undoes either. Focusing,
+// moving and minimising only update the current entry. Each entry carries the
+// full layout, which is also what brings the desk back after a reload.
+import { $, $$ } from "./dom.js";
+import { centre, inside, move, resize } from "./geometry.js";
+
+const desk = $("#main"), layer = $("#windows"), root = document.documentElement;
+const records = new Map(); // url -> window, kept after closing so drafts survive
+const pages = new Map(); // url -> pending page
+let order = []; // open windows, back to front
+let hiddenByDesk = [], travel = 0, ready = Promise.resolve(), mount = () => {};
+
+const area = () => ({ w: desk.clientWidth, h: desk.clientHeight });
+const front = () => order.findLast((r) => !r.min);
+const isApp = (path) => /^\/(work\/)?[\w-]+\/$/.test(path);
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fetchPage(url) {
+  if (!pages.has(url)) pages.set(url, fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => {
+    const doc = new DOMParser().parseFromString(html, "text/html"), el = $(".win", doc);
+    if (!el) throw new Error("no window");
+    return { el, title: doc.title };
+  }).catch((e) => { pages.delete(url); throw e; }));
+  return pages.get(url);
+}
+
+function adopt(el, pageTitle) {
+  const id = el.dataset.win, px = (v) => parseInt(el.style.getPropertyValue(v), 10);
+  const rec = { url: el.dataset.url, title: el.dataset.title, app: id.startsWith("work-") ? "projects" : id, pageTitle, el, size: [px("--w"), px("--h")], step: 0, rect: null, min: false, max: false };
+  for (const dir of ["n", "s", "e", "w", "ne", "nw", "se", "sw"]) {
+    const grip = document.createElement("i");
+    grip.className = "grip";
+    grip.dataset.dir = dir;
+    el.append(grip);
+  }
+  const link = (cls, inner) => {
+    const a = document.createElement("a");
+    a.className = cls;
+    a.href = rec.url;
+    a.append($(".bar-title", el).firstElementChild.cloneNode(true), Object.assign(document.createElement("span"), { className: inner, textContent: rec.title }));
+    return a;
+  };
+  rec.task = link("task", "");
+  rec.tile = link("dock-item", "dock-name");
+  rec.task.addEventListener("click", (e) => { if (rec === front() && !e.metaKey && !e.ctrlKey) { e.preventDefault(); minimise(rec); } });
+  records.set(rec.url, rec);
+  bind(rec);
+  return rec;
+}
+async function load(url) {
+  if (records.has(url)) return records.get(url);
+  const page = await fetchPage(url);
+  return records.get(url) || adopt(document.adoptNode(page.el), page.title);
+}
+function attach(rec) {
+  if (rec.el.isConnected) return;
+  rec.el.classList.add("placed");
+  layer.append(rec.el);
+  if (!rec.mounted) { rec.mounted = true; mount(rec.el); }
+}
+
+/* Drawing */
+const place = (rec, r) => Object.assign(rec.el.style, { inset: "auto", margin: "0", left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+// A position belongs to the desk size it was chosen on. On any other size the
+// window is pulled back in, without forgetting where it was.
+const spot = (rec) => {
+  const now = area(), r = rec.rect;
+  return !r ? centre(rec.size, now, rec.step) : r.on[0] === now.w && r.on[1] === now.h ? r : inside(r, now);
+};
+const current = (rec) => ({ x: rec.el.offsetLeft, y: rec.el.offsetTop, w: rec.el.offsetWidth, h: rec.el.offsetHeight });
+const sync = (parent, nodes) => { if (nodes.length !== parent.children.length || nodes.some((n, i) => n !== parent.children[i])) parent.replaceChildren(...nodes); };
+
+function render() {
+  const top = front();
+  order.forEach((rec, i) => {
+    rec.el.style.zIndex = i + 1;
+    rec.el.classList.toggle("is-front", rec === top);
+    if (rec !== top) rec.el.classList.add("placed");
+    rec.el.classList.toggle("is-max", rec.max);
+    $(".max", rec.el).setAttribute("aria-label", rec.max ? "Restore" : "Maximise");
+    rec.task.classList.toggle("on", rec === top);
+    rec.task.classList.toggle("is-min", rec.min);
+    if (rec === top) rec.task.setAttribute("aria-current", "true"); else rec.task.removeAttribute("aria-current");
+  });
+  desk.toggleAttribute("data-busy", Boolean(top));
+  $("[data-front]").textContent = top?.title || "Desktop";
+  document.title = top?.pageTitle || document.body.dataset.title;
+  for (const a of $$("[data-app]")) a.toggleAttribute("data-open", order.some((r) => r.app === a.dataset.app));
+  // Buttons keep the order windows were opened in, not the stacking order.
+  const opened = [...order].sort((a, b) => a.since - b.since);
+  sync($("[data-tasks]"), opened.map((r) => r.task));
+  sync($("[data-shelf]"), opened.filter((r) => r.min).map((r) => r.tile));
+  for (const b of $$("[data-win-act]")) b.disabled = !top;
+  $("[data-win-act=max]").textContent = top?.max ? "Restore size" : "Maximise";
+  $("[data-win-list]").replaceChildren(...opened.map((r) => Object.assign(document.createElement("a"), { href: r.url, textContent: r.title })));
+}
+function commit(push) {
+  const url = front()?.url || "/", here = url === location.pathname ? location.pathname + location.search + location.hash : url;
+  const state = { wins: order.map(({ url, rect, step, min, max }) => ({ url, rect, step, min, max })) };
+  history[push ? "pushState" : "replaceState"](state, "", here);
+}
+
+/* Motion. The two systems move differently: springy from the icon, or a glide. */
+function towards(rec, target) {
+  const w = rec.el.getBoundingClientRect(), t = target?.getBoundingClientRect();
+  if (root.dataset.theme === "light" && !rec.min) return { opacity: 0, transform: "translateY(12px)" };
+  if (!t?.width) return { opacity: 0, transform: "scale(.92)" };
+  return { opacity: 0, transform: `translate(${t.x + t.width / 2 - w.x - w.width / 2}px,${t.y + t.height / 2 - w.y - w.height / 2}px) scale(${Math.max(.06, t.width / w.width)})` };
+}
+function animate(rec, frames, leaving) {
+  rec.motion?.cancel();
+  if (calm()) return Promise.resolve();
+  const dark = root.dataset.theme === "dark";
+  rec.motion = rec.el.animate(frames, { duration: dark ? (leaving ? 220 : 280) : 170, easing: leaving ? "cubic-bezier(.4,0,.8,.4)" : dark ? "cubic-bezier(.2,1.05,.3,1)" : "ease-out" });
+  return rec.motion.finished;
+}
+function appear(rec, target) {
+  rec.el.hidden = false;
+  rec.el.inert = false;
+  rec.el.classList.add("placed");
+  animate(rec, [towards(rec, target), {}]).catch(() => {});
+}
+function leave(rec, target, done) {
+  rec.el.inert = true;
+  // Interrupted by reopening: the newer motion owns the window now.
+  animate(rec, [{}, towards(rec, target)], true).then(done, () => {});
+}
+const anchor = (rec) => (root.dataset.theme === "dark" ? (rec.tile.isConnected ? rec.tile : $(`.dock [data-app="${rec.app}"]`)) : rec.task);
+
+/* Actions */
+const raise = (rec) => { order = [...order.filter((r) => r !== rec), rec]; };
+function focusFront(opener) {
+  const top = front();
+  const wanted = opener?.isConnected && (top ? top.el.contains(opener) : !opener.closest(".win")) ? opener : top?.el || desk;
+  wanted.focus({ preventScroll: true });
+  // A link inside a closed menu can't take focus.
+  if (document.activeElement !== wanted) (top?.el || desk).focus({ preventScroll: true });
+}
+function activate(rec, from) {
+  const was = rec.min;
+  hiddenByDesk = [];
+  raise(rec);
+  rec.min = false;
+  if (was) { rec.el.hidden = false; place(rec, spot(rec)); appear(rec, from || anchor(rec)); }
+  render();
+}
+function show(rec, opener) {
+  rec.min = false;
+  rec.since = performance.now();
+  rec.opener = opener;
+  rec.step = order.filter((r) => !r.min).length;
+  attach(rec);
+  rec.el.hidden = false;
+  place(rec, spot(rec));
+  raise(rec);
+  appear(rec, opener);
+}
+
+export async function go(href, opener) {
+  const { pathname: url, hash } = new URL(href, location.href), trip = travel;
+  if (!isApp(url)) { location.href = href; return; }
+  try {
+    await ready;
+    const rec = await load(url);
+    if (trip !== travel) return; // Back was pressed while the page loaded
+    if (order.includes(rec)) { activate(rec); commit(); } else {
+      hiddenByDesk = [];
+      show(rec, opener);
+      render();
+      commit(true);
+      if (hash) $(`.win.is-front [data-switch] a[href="${CSS.escape(hash)}"]`)?.click();
+    }
+    rec.el.focus({ preventScroll: true });
+  } catch { location.href = href; }
+}
+function drop(rec) {
+  order = order.filter((r) => r !== rec);
+  const target = rec.min ? null : root.dataset.theme === "dark" ? rec.opener : null;
+  leave(rec, target, () => { if (!order.includes(rec)) rec.el.remove(); });
+}
+function close(rec) {
+  drop(rec);
+  rec.max = false;
+  render();
+  commit(true);
+  focusFront(rec.opener);
+}
+function tuck(rec) {
+  rec.min = true;
+  render(); // puts the tile in the dock, so the window has somewhere to go
+  leave(rec, anchor(rec), () => { if (rec.min) rec.el.hidden = true; });
+}
+function minimise(rec) {
+  tuck(rec);
+  commit();
+  focusFront(root.dataset.theme === "dark" ? rec.tile : rec.task);
+}
+function maximise(rec) {
+  rec.max = !rec.max;
+  if (!rec.max) place(rec, spot(rec));
+  render();
+  commit();
+}
+function showDesktop() {
+  const seen = order.filter((r) => !r.min);
+  if (seen.length) { seen.forEach(tuck); hiddenByDesk = seen; } else hiddenByDesk.slice().forEach((r) => { if (order.includes(r)) activate(r); });
+  commit();
+  focusFront();
+}
+
+// Puts the desk into a remembered layout: after Back, Forward or a reload.
+async function restore(wins) {
+  const trip = ++travel;
+  const found = await Promise.allSettled(wins.map((w) => load(w.url)));
+  if (trip !== travel) return;
+  const next = found.flatMap((f, i) => (f.status === "fulfilled" ? [[f.value, wins[i]]] : []));
+  for (const rec of order) if (!next.some(([r]) => r === rec)) drop(rec);
+  const had = order;
+  order = next.map(([rec]) => rec);
+  next.forEach(([rec, w], i) => {
+    const open = had.includes(rec), was = open && !rec.min;
+    Object.assign(rec, { rect: w.rect, step: w.step, min: w.min, max: w.max });
+    if (!open) { rec.since = performance.now() + i; attach(rec); }
+    rec.el.hidden = rec.min;
+    rec.el.inert = false;
+    place(rec, spot(rec));
+    if (!was && !rec.min) appear(rec);
+  });
+  hiddenByDesk = [];
+  render();
+  commit();
+}
+
+/* Pointer: drag by the title bar or toolbar, resize by the edges */
+function bind(rec) {
+  const { el } = rec;
+  const raiseThis = () => { if (order.includes(rec) && rec !== front() && !rec.min) { activate(rec); commit(); } };
+  el.addEventListener("pointerdown", raiseThis, true);
+  el.addEventListener("focusin", raiseThis);
+  $(".bar", el).addEventListener("dblclick", (e) => { if (!e.target.closest("a, button")) maximise(rec); });
+  $(".min", el).addEventListener("click", () => minimise(rec));
+  $(".max", el).addEventListener("click", () => maximise(rec));
+  el.addEventListener("pointerdown", (e) => {
+    const dir = e.target.dataset.dir;
+    if (e.button || (!dir && (!e.target.closest(".bar, .tools") || e.target.closest("a, button, .seg, .view")))) return;
+    if (dir && rec.max) return;
+    const grip = e.target;
+    let start = current(rec), moved = false;
+    const onMove = (m) => {
+      const dx = m.clientX - e.clientX, dy = m.clientY - e.clientY;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      if (!moved) {
+        moved = true;
+        grip.setPointerCapture(e.pointerId);
+        root.classList.add("dragging");
+        if (rec.max) { // pulled out of full size: keep the bar under the pointer
+          const old = spot(rec), at = e.clientX - desk.getBoundingClientRect().left;
+          start = { ...old, x: Math.round(at - old.w * (at / start.w)), y: 0 };
+          rec.max = false;
+          render();
+        }
+      }
+      const now = area();
+      rec.rect = { ...(dir ? resize(start, dir, dx, dy, now) : move(start, dx, dy, now)), on: [now.w, now.h] };
+      place(rec, rec.rect);
+    };
+    const onEnd = () => {
+      for (const t of ["pointerup", "pointercancel"]) removeEventListener(t, onEnd);
+      removeEventListener("pointermove", onMove);
+      root.classList.remove("dragging");
+      if (moved) commit();
+    };
+    addEventListener("pointermove", onMove);
+    for (const t of ["pointerup", "pointercancel"]) addEventListener(t, onEnd);
+  });
+}
+
+function onClick(e) {
+  const act = e.target.closest("[data-win-act]");
+  if (act && front()) return { min: minimise, max: maximise, close }[act.dataset.winAct](front());
+  const a = e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute("download")) return;
+  const href = a.getAttribute("href"), to = new URL(href, location.href);
+  if (href.startsWith("#") || to.origin !== location.origin) return;
+  if (to.pathname === "/") {
+    e.preventDefault();
+    const rec = a.matches(".close") && order.find((r) => r.el.contains(a));
+    if (rec) close(rec); else if (a.matches(".show-desk") || front()) showDesktop();
+  } else if (isApp(to.pathname)) {
+    e.preventDefault();
+    go(href, a);
+  }
+}
+// Pages are fetched when a link is pointed at or focused, so windows open at once.
+function warm(e) {
+  const href = e.target.closest?.("a[href^='/']:not([target])")?.getAttribute("href").split("#")[0];
+  if (href && isApp(href) && !records.has(href)) fetchPage(href).catch(() => {});
+}
+
+export function initWindows(mountWindow) {
+  mount = mountWindow;
+  const el = $(".win", layer), wins = history.state?.wins;
+  if (el?.dataset.win === "lost") return; // the 404 page is only a page
+  if (el) {
+    const rec = Object.assign(adopt(el, document.title), { mounted: true, since: 0 }), saved = wins?.find((w) => w.url === rec.url);
+    if (saved) Object.assign(rec, { rect: saved.rect, step: saved.step, max: saved.max });
+    order = [rec];
+    place(rec, spot(rec));
+    render();
+  }
+  if (wins?.length) ready = restore(wins); else { render(); commit(); }
+  document.addEventListener("click", onClick);
+  document.addEventListener("pointerover", warm);
+  document.addEventListener("focusin", warm);
+  addEventListener("popstate", (e) => {
+    if (e.state?.wins) ready = restore(e.state.wins).then(() => focusFront());
+    else commit(); // an in-page #anchor made this entry
+  });
+  let { w, h } = area();
+  new ResizeObserver(() => {
+    const now = area();
+    if (now.w === w && now.h === h) return;
+    ({ w, h } = now);
+    // rec.rect is left alone, so growing the browser again puts windows back.
+    for (const rec of order) if (!rec.max) place(rec, spot(rec));
+  }).observe(desk);
+}
