@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20 # the browser tests take several minutes
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -60,12 +60,19 @@ for (const page of site) {
 }
 await writeFile(`${dist}404.html`, notFound(assets));
 
-const publish = ["Ranbir_Kumar_Resume.pdf", "certs", "craveconnect-app.webp", "docqa-app.webp", "ranbir-workshop.webp", "og.png", "icon.svg"];
+const publish = ["Ranbir_Kumar_Resume.pdf", "certs", "craveconnect-app.webp", "docqa-app.webp", "ranbir-workshop.webp", "share.jpg", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 await Promise.all([
   ...publish.map((f) => cp(`${root}assets/${f}`, `${dist}assets/${f}`, { recursive: true })),
   cp(`${root}src/fonts`, `${dist}assets/fonts`, { recursive: true }),
+  cp(`${root}assets/favicon.ico`, `${dist}favicon.ico`),
   cp(`${root}status.json`, `${dist}status.json`),
 ]);
+// Only for the name and icon when someone keeps the site on a home screen. It
+// stays a web page there, with the browser's own Back and address bar.
+await writeFile(`${dist}site.webmanifest`, JSON.stringify({
+  name: profile.name, short_name: profile.name.split(" ")[0], start_url: "/", display: "browser", background_color: dark.desk, theme_color: dark.desk,
+  icons: [192, 512].map((n) => ({ src: `/assets/icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png", purpose: "any maskable" })),
+}));
 const urls = site.filter((page) => !page.noindex).map((page) => page.path.slice(1));
 await writeFile(`${dist}sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${profile.site}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 await writeFile(`${dist}robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${profile.site}sitemap.xml\n`);

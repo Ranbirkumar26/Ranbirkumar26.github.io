@@ -27,13 +27,14 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 // clock: the test drives time itself. notes: leaves achievement cards on, which
-// other tests don't want sliding over what they click.
-export async function open(path, theme, { clock, notes, ...options } = {}) {
+// other tests don't want sliding over what they click. init: runs in every page first.
+export async function open(path, theme, { clock, notes, init, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme, reducedMotion: "reduce", ...options });
   // The live backend and status file are other tests' business.
   await context.route((url) => url.origin !== base, (route) => route.abort());
   const page = await context.newPage();
   if (!notes) await page.addInitScript(() => { if (!localStorage.getItem("quiet")) localStorage.setItem("quiet", "1"); });
+  if (init) await page.addInitScript(init);
   if (clock) await page.clock.install();
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(e.message));

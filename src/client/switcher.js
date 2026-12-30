@@ -33,6 +33,6 @@ export function initSwitchers(scope = document) {
       e.preventDefault();
       show((to + links.length) % links.length, true);
     });
-    show(Math.max(0, views.findIndex((v) => location.hash && (v.id === location.hash.slice(1) || $(location.hash, v)))));
+    show(Math.max(0, views.findIndex((v) => location.hash && (v.id === location.hash.slice(1) || $(`#${CSS.escape(location.hash.slice(1))}`, v)))));
   }
 }

@@ -15,14 +15,14 @@ export function layout({ title, description, path, window, open, assets, noindex
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' '${assets.themeHash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${API} https://raw.githubusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' '${assets.themeHash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' ${API} https://raw.githubusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${url}">`}
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${profile.site}assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ranbir Kumar, with his projects drawn as a cricket wagon wheel">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${profile.site}assets/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ranbir Kumar's desktop, half at night and half by day, with the projects drawn as a cricket wagon wheel">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${assets.themeColor}">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <script>${assets.themeScript}</script>
 <link rel="stylesheet" href="/${assets.css}">

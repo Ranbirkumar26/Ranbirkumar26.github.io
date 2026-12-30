@@ -1,16 +1,4 @@
-/* What moves by itself: startup, screensaver, loading and achievement cards. */
-
-/* Startup. The page is ready underneath; this only ever covers it briefly. */
-.startup{position:fixed;inset:0;z-index:90;display:none;align-content:center;justify-items:center;gap:1.75rem;cursor:default}
-.boot .startup{display:grid;animation:boot-out .3s 1.25s ease-in both}
-.startup.skipped{display:grid;opacity:0;transition:opacity .15s}
-.boot-mark{display:grid;place-items:center}
-.boot-mark .ballmark{width:5rem;height:5rem}
-.startup p{min-height:1.55em;padding:0 1.5rem;text-align:center;font-size:.9375rem}
-.boot .flight{animation-delay:calc(1.3s + var(--i)*35ms)}
-@keyframes boot-out{to{opacity:0;visibility:hidden}}
-@keyframes boot-fill{from{transform:scaleX(0)}}
-@keyframes turn{to{rotate:360deg}}
+/* What moves by itself: screensaver, loading and achievement cards. */
 
 /* Screensaver */
 .stage>*{transition:translate .25s,scale .25s}
@@ -68,19 +56,12 @@
 html:not(.js) :is([data-saver],[data-restart],[data-theme-toggle],.bell){display:none!important}
 
 :root[data-theme="dark"]{
-  .startup{background:#000;color:#A9AFBB}
-  .startup i{width:12.5rem;height:4px;border-radius:2px;background:rgb(255 255 255/.18);overflow:hidden}
-  .startup i::after{content:"";display:block;height:100%;border-radius:2px;background:#fff;transform-origin:0 50%;animation:boot-fill 1.15s cubic-bezier(.5,.1,.3,1) both}
   .shot.on .ball-end{filter:drop-shadow(0 0 7px rgb(255 235 200/.85))}
   /* Low on the right it covers neither the icons nor the wheel. */
   .notes{right:1rem;bottom:6.25rem}
   .card{border:1px solid rgb(255 255 255/.16);border-radius:16px;background:rgb(40 43 53/.97);box-shadow:0 14px 40px rgb(0 0 0/.5);animation:note-side .42s cubic-bezier(.2,1.05,.3,1)}
 }
 :root[data-theme="light"]{
-  .startup{background:linear-gradient(180deg,#FCFCFC,#D5E8EC);color:#3C464C}
-  .boot-mark::after{content:"";grid-area:1/1;width:7.5rem;height:7.5rem;border:3px solid rgb(27 106 156/.18);border-top-color:#1B6A9C;border-radius:50%;animation:turn .8s linear infinite}
-  .boot-mark .ballmark{grid-area:1/1}
-  .startup i{display:none}
   .shot.on .ball-end{filter:drop-shadow(0 4px 3px rgb(20 40 30/.5))}
   .notes{right:.75rem;bottom:3.625rem}
   .card{border:1px solid #A9B1B6;border-radius:4px;background:var(--win);box-shadow:0 6px 22px rgb(35 45 55/.3);animation:note-up .2s ease-out}
@@ -90,8 +71,7 @@ html:not(.js) :is([data-saver],[data-restart],[data-theme-toggle],.bell){display
 /* On a small desk the card keeps to its headline, clear of the buttons. */
 @media (max-width:1200px),(max-height:780px){
   .note-text{display:none}
-  .card a{padding-bottom:.75rem}
-  .card a{padding-right:7rem}
+  .card a{padding:.75rem 7rem .75rem .75rem}
   .note-acts{position:absolute;right:.375rem;top:.375rem;flex-direction:row-reverse;padding:0}
   .note-close{position:static}
 }

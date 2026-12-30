@@ -5,7 +5,7 @@ import { apps } from "../apps.mjs";
 import { projects } from "../../content/projects.mjs";
 import { facts } from "../facts.mjs";
 import { esc, ext } from "./util.mjs";
-import { projectSize } from "./window.mjs";
+import { ownStyle, projectSize } from "./window.mjs";
 import { appTile, ball, file, glyph, iconFor, linkTile } from "./icons.mjs";
 import { wheel } from "./wheel.mjs";
 
@@ -58,7 +58,7 @@ const homeApps = `<nav class="home-apps" aria-label="More apps">${apps.filter((a
 const phoneBar = `<nav class="phone-dock" aria-label="Main apps">${phoneDock.map((id) => apps.find((a) => a.id === id)).map((a) => spot(a.url, appTile(a), esc(a.name))).join("")}</nav>`;
 
 // Drawn over the desktop by the scripts; invisible and silent without them.
-const startup = `<div class="startup" aria-hidden="true"><span class="boot-mark">${ball}</span><i></i><p></p></div>`;
+const startup = `${ownStyle("startup")}<div class="startup" aria-hidden="true"><span class="boot-mark">${ball}</span><i></i><p></p></div>`;
 const screensaver = `<div class="saver-view" id="saver" aria-hidden="true"><div class="s-now"><p class="s-kind"></p><p class="s-name"></p><p class="s-line"></p></div><p class="s-foot"><strong>${esc(c.name)}</strong>${clock}</p></div>`;
 const noteCard = `<template id="note-card"><article class="card"><a href="/achievements/">${appTile(apps.find((a) => a.id === "achievements"))}<span class="note-words"><strong class="note-kind"></strong><span class="note-title"></span><span class="note-text"></span></span></a><div class="note-acts"><button class="note-close" type="button" aria-label="Close">${glyph("close")}</button><button class="note-off" type="button">Turn off</button></div></article></template>`;
 const waiting = `<template id="waiting"><article class="win waiting placed is-front" aria-busy="true"><header class="bar"><div class="ctl"><a class="c close" href="/" aria-label="Cancel">${glyph("close")}${glyph("back", "g on-phone")}</a></div><p class="bar-title"><span></span></p></header><div class="tools"></div><div class="win-body"><div class="pane-host"><i class="load"></i><b></b><b></b><b></b><b></b></div></div></article></template>`;

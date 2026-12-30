@@ -36,13 +36,13 @@
   .kick-apps{display:grid;grid-template-columns:repeat(5,1fr);gap:.25rem;padding:.625rem}
   .kick-apps a{display:grid;justify-items:center;gap:.4rem;padding:.75rem .25rem .625rem;border:1px solid transparent;border-radius:4px;font-size:.8125rem;text-decoration:none}
   .kick-apps .tile{--s:2.75rem}
-  .kick :is(.kick-apps a,.kick-foot a,.kick-foot button):is(:hover,:focus-visible){background:var(--hover);border-color:var(--hover-line);outline:none}
+  .kick :is(.kick-apps a,.kick-foot a,.kick-foot button):is(:hover,:focus-visible){background:var(--hover);border-color:var(--hover-line);outline-color:transparent}
   .kick-foot{display:flex;gap:.25rem;padding:.4rem .625rem;border-top:1px solid var(--line);background:var(--raised);border-radius:0 0 6px 6px}
   .kick-foot :is(a,button){display:flex;align-items:center;gap:.4rem;min-height:2rem;padding:0 .625rem;border:1px solid transparent;border-radius:3px;background:none;font-size:.8125rem;text-decoration:none}
   .kick-foot [data-saver]{margin-left:auto}
   .ctx{padding:.25rem;border:1px solid #A9B1B6;border-radius:4px;background:var(--win);box-shadow:0 6px 20px rgb(35 45 55/.3)}
   .ctx button{min-height:2rem;padding:0 .875rem;border-radius:3px;font-size:.875rem}
-  .ctx button:enabled:is(:hover,:focus-visible){border-color:var(--hover-line);background:var(--hover);outline:none}
+  .ctx button:enabled:is(:hover,:focus-visible){border-color:var(--hover-line);background:var(--hover);outline-color:transparent}
   .ctx hr{width:100%;margin:.25rem 0;border:0;border-top:1px solid var(--line)}
   .tasks{flex:1;display:flex;gap:2px;min-width:0}
   .task{display:flex;align-items:center;gap:.5rem;min-width:0;max-width:12.5rem;padding:0 .875rem 0 .625rem;font-size:.8125rem;text-decoration:none}

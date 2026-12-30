@@ -6,6 +6,9 @@ import { projects } from "../content/projects.mjs";
 import { base, each, frontId } from "./browser.mjs";
 
 const moving = { reducedMotion: "no-preference" };
+// Startup is over in 1.4 seconds, which a busy machine can miss. Held a little
+// longer, there is always time to look at it.
+const held = { ...moving, init: () => addEventListener("DOMContentLoaded", () => document.head.append(Object.assign(document.createElement("style"), { textContent: ".boot .startup{animation-delay:5s!important}" }))) };
 const root = (page, cls) => page.evaluate((c) => document.documentElement.classList.contains(c), cls);
 const system = (page, theme) => page.locator(theme === "dark" ? ".menu-ball > summary" : ".launcher > summary");
 const startSaver = async (page, theme) => {
@@ -15,7 +18,7 @@ const startSaver = async (page, theme) => {
 
 describe("motion", { concurrency: 2 }, () => {
   each("startup plays once, on the front page only", async (theme, go) => {
-    const page = await go("/", theme, moving);
+    const page = await go("/", theme, held);
     await page.locator(".startup").waitFor();
     await page.waitForFunction(() => document.querySelector(".startup p").textContent.length > 10);
     await page.locator(".startup").waitFor({ state: "detached" });
@@ -31,7 +34,7 @@ describe("motion", { concurrency: 2 }, () => {
   });
 
   each("any key or click skips startup, and Restart plays it again", async (theme, go) => {
-    const page = await go("/", theme, { ...moving, clock: true });
+    const page = await go("/", theme, { ...held, clock: true });
     await page.locator(".startup").waitFor();
     await page.keyboard.press("Space");
     await page.locator(".startup").waitFor({ state: "detached", timeout: 700 });

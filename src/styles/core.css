@@ -161,4 +161,7 @@ html:not(.js) :is(.min,.max,.more,[data-win-act],[data-search]),[data-win=lost] 
 
 /* The build is one HTML for both systems; each hides the other's furniture. */
 [data-theme="light"] :is(.menubar,.dock,.on-mac,.to-light),[data-theme="dark"] :is(.panel,.on-plasma,.to-dark,.more){display:none}
+/* High contrast mode drops backgrounds and shadows. It does paint the menus'
+   transparent focus outlines, which is why those aren't set to none. */
+@media (forced-colors:active){.tile{forced-color-adjust:none}.c .g{opacity:1!important}[aria-selected=true]{text-decoration:underline!important}.win{outline:1px solid!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

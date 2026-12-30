@@ -104,7 +104,7 @@
   :root[data-theme="dark"]{
     :is(.home-find,.home-btn){border-color:rgb(255 255 255/.16);border-radius:1.375rem;background:rgb(50 56 74/.6)}
     .home-apps a{color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.8)}
-    .phone-dock{inset:auto .625rem calc(env(safe-area-inset-bottom) + .5rem);padding:.625rem .25rem .5rem;border:1px solid rgb(255 255 255/.18);border-radius:1.75rem;background:rgb(40 46 62/.86);backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7)}
+    .phone-dock{inset:auto .625rem calc(env(safe-area-inset-bottom) + .5rem);padding:.625rem .25rem .5rem;border:1px solid rgb(255 255 255/.18);border-radius:1.75rem;background:rgb(40 46 62/.86);backdrop-filter:blur(26px) saturate(1.7);}
   }
   :root[data-theme="light"]{
     :is(.home-find,.home-btn){border-radius:4px;background:rgb(252 252 252/.86)}
@@ -125,4 +125,6 @@
     .phone-dock a{grid-auto-flow:column;align-content:center;align-items:center;justify-content:center;gap:.625rem;font-size:.875rem}
   }
 }
+/* 400% zoom: no room for names beside the icons, but they stay for screen readers. */
+@media (max-height:460px) and (max-width:560px){.phone-dock a{font-size:0!important;gap:0!important}}
 @keyframes drop{from{opacity:0;transform:translateY(-3rem)}}

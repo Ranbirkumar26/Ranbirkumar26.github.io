@@ -10,7 +10,7 @@ const x = JSON.parse(readFileSync(new URL("../../../content/experience.json", im
 // them. The list beside it is navigation, so it stays outside that section.
 export function experienceWindow(app) {
   const id = (i) => `exp-${roles[i].id}`;
-  const job = (e, i) => `<article class="job panel-view${i ? "" : " on"}" id="${id(i)}"><p class="job-when">${esc(e.date)}${e.badge ? ` <span class="chip">${esc(e.badge)}</span>` : ""}</p><h3>${esc(e.role)} <span class="job-org">${esc(e.org)}</span></h3><p class="job-tag">${esc(e.tagline)}</p><ul>${e.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>${e.impact.length ? `<p class="job-stats">${e.impact.map(([a, b]) => `<span><strong>${esc(a)}</strong> ${esc(b)}</span>`).join(" ")}</p>` : ""}${e.tags.length ? `<p class="tags">${e.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join(" ")}</p>` : ""}</article>`;
+  const job = (e, i) => `<div class="job panel-view${i ? "" : " on"}" id="${id(i)}"><p class="job-when">${esc(e.date)}${e.badge ? ` <span class="chip">${esc(e.badge)}</span>` : ""}</p><h3>${esc(e.role)} <span class="job-org">${esc(e.org)}</span></h3><p class="job-tag">${esc(e.tagline)}</p><ul>${e.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>${e.impact.length ? `<p class="job-stats">${e.impact.map(([a, b]) => `<span><strong>${esc(a)}</strong> ${esc(b)}</span>`).join(" ")}</p>` : ""}${e.tags.length ? `<p class="tags">${e.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join(" ")}</p>` : ""}</div>`;
   return win({
     ...app, title: app.name, icon: appTile(app), cls: "with-side wide-side",
     side: switcher("Roles", x.entries.map((e, i) => [id(i), `<strong>${esc(roles[i].org)}</strong><span>${esc(e.role)}</span><small>${esc(e.date)}</small>`]), "mailbox"),

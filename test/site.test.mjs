@@ -119,6 +119,16 @@ test("internal links, anchors and files all resolve", () => {
   }
 });
 
+test("every page has a share picture and icons, small enough for chat previews", () => {
+  const size = (f) => readFileSync(dist + f);
+  const jpg = size("assets/share.jpg");
+  assert.ok(jpg.length < 300_000, `${jpg.length} bytes`);
+  assert.equal(jpg.subarray(0, 2).toString("hex"), "ffd8");
+  assert.equal(size("favicon.ico").readUInt16LE(4), 3, "three sizes in the .ico");
+  for (const [f, n] of [["apple-touch-icon", 180], ["icon-192", 192], ["icon-512", 512]]) assert.equal(size(`assets/${f}.png`).readUInt32BE(16), n, f);
+  for (const i of JSON.parse(size("site.webmanifest")).icons) assert.ok(size(i.src.slice(1)).length);
+  for (const [name, page] of Object.entries(html)) for (const part of ["assets/share.jpg\"", 'href="/favicon.ico"', 'rel="apple-touch-icon"', 'rel="manifest"']) assert.ok(page.includes(part), `${name}: ${part}`);
+});
 test("every page has one h1, a title, a description, and images with alt text and size", () => {
   for (const [name, page] of Object.entries(html)) {
     assert.equal(page.match(/<h1[ >]/g)?.length, 1, name);
