@@ -42,13 +42,14 @@ if (wheel) {
   const svg = $("svg", wheel), readout = $("#readout");
   const shots = $$(".shot", wheel);
   const rows = new Map($$(".row").map((r) => [r.getAttribute("href"), r]));
+  const parts = $$(".sector, .arc text", wheel);
   let active = null;
   const select = (shot) => {
     if (!shot || shot === active) return;
     active?.classList.remove("on");
     active = shot;
     shot.classList.add("on");
-    wheel.classList.add("picking");
+    for (const el of parts) el.classList.toggle("on", el.dataset.field === shot.dataset.field);
     const row = rows.get(shot.getAttribute("href"));
     readout.href = shot.getAttribute("href");
     $("strong", readout).textContent = $(".row-name", row).textContent;

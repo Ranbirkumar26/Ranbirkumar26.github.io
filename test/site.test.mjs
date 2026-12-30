@@ -47,6 +47,18 @@ test("Work shows two projects per category, then GitHub and LinkedIn with logos"
   }
 });
 
+test("the project map gives every project one shot, evenly spaced and in its own field", () => {
+  const map = html["index.html"].match(/<div class="wheel"[\s\S]*?<\/svg>/)[0];
+  const shots = [...map.matchAll(/class="shot s(\d)" data-slug="([^"]+)" data-field="([^"]+)" data-deg="([^"]+)"/g)];
+  assert.deepEqual(shots.map((s) => [s[2], s[3], +s[1]]).sort(), projects.map((x) => [x.slug, x.field, x.scale]).sort());
+  const degs = shots.map((s) => +s[4]).sort((a, b) => a - b);
+  const gaps = degs.map((d, i) => (degs[(i + 1) % degs.length] - d + 360) % 360);
+  assert.ok(Math.max(...gaps) - Math.min(...gaps) < 0.5, `uneven gaps: ${gaps}`);
+  for (const key of Object.keys(fields)) {
+    assert.ok(map.includes(`class="sector" data-field="${key}"`) && map.includes(`<text data-field="${key}">`), key);
+  }
+});
+
 test("internal links, anchors and files all resolve", () => {
   for (const [name, page] of Object.entries(html)) {
     for (const [, url] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {

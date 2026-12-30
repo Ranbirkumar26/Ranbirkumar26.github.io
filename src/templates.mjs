@@ -66,34 +66,36 @@ ${body}
 
 // The project map is a wagon wheel, the cricket chart of where a batter scored.
 // One line per project: direction is the field, length is the size of the build.
-const REACH = { 1: 250, 2: 188, 3: 126 };
+const ROPE = 244;
+const REACH = { 1: ROPE, 2: 178 };
 const at = (deg, r) => [300 + r * Math.sin(deg * Math.PI / 180), 300 - r * Math.cos(deg * Math.PI / 180)].map((n) => +n.toFixed(1));
 
 export function wheel() {
-  const keys = Object.keys(fields);
-  const gap = 10, step = (360 - gap * keys.length) / projects.length;
-  let angle = -52, order = 0, lines = "", labels = "", dividers = "";
-  for (const key of keys) {
-    const group = projects.filter((x) => x.field === key);
-    // Alternate long and short lines so neighbouring ends don't collide.
-    const sorted = [...group].sort((a, b) => a.scale - b.scale);
-    const mixed = [];
-    while (sorted.length) { mixed.push(sorted.shift()); if (sorted.length) mixed.push(sorted.pop()); }
-    const start = angle, end = angle + step * group.length;
-    mixed.forEach((x, i) => {
-      const deg = start + step * (i + 0.5), [ex, ey] = at(deg, REACH[x.scale]);
-      lines += `<a href="/work/${x.slug}/" tabindex="-1" class="shot s${x.scale}" data-slug="${x.slug}" data-deg="${((deg + 360) % 360).toFixed(1)}" style="--i:${order++}"><line x1="300" y1="300" x2="${ex}" y2="${ey}" pathLength="1"/><circle cx="${ex}" cy="${ey}" r="${x.scale === 1 ? 7 : 5}"/></a>`;
+  const keys = Object.keys(fields), sector = 360 / keys.length;
+  let order = 0, shots = "", labels = "", sectors = "";
+  keys.forEach((key, k) => {
+    const mid = k * sector;
+    const [ax, ay] = at(mid - sector / 2, ROPE), [bx, by] = at(mid + sector / 2, ROPE);
+    sectors += `<path class="sector" data-field="${key}" d="M300 300L${ax} ${ay}A${ROPE} ${ROPE} 0 0 1 ${bx} ${by}Z"/>`;
+    const group = projects.filter((x) => x.field === key), step = sector / group.length;
+    group.forEach((x, i) => {
+      const deg = mid - sector / 2 + step * (i + 0.5), end = 300 - REACH[x.scale], six = x.scale === 1;
+      // Trails start clear of the pitch and widen outwards, so fourteen of them
+      // never pile up into a knot at the centre.
+      const ball = six
+        ? `<circle r="10"/><path d="M-3.4 -7.6Q0 0 -3.4 7.6M3.4 -7.6Q0 0 3.4 7.6"/>`
+        : `<circle r="6.5"/>`;
+      shots += `<a href="/work/${x.slug}/" tabindex="-1" class="shot s${x.scale}" data-slug="${x.slug}" data-field="${key}" data-deg="${((deg + 360) % 360).toFixed(1)}"><g transform="rotate(${deg.toFixed(2)} 300 300)"><g class="flight" style="--i:${order++}"><path class="trail" d="M299.4 252L${six ? 295.5 : 296.5} ${end}H${six ? 304.5 : 303.5}L300.6 252Z"/><g transform="translate(300 ${end})"><g class="ball-end">${ball}</g></g></g></g></a>`;
     });
-    const mid = ((start + end) / 2 + 360) % 360, flip = mid > 95 && mid < 265, r = flip ? 284 : 268;
-    const [ax, ay] = at(flip ? mid + 50 : mid - 50, r), [bx, by] = at(flip ? mid - 50 : mid + 50, r);
-    labels += `<path id="arc-${key}" d="M${ax} ${ay}A${r} ${r} 0 0 ${flip ? 0 : 1} ${bx} ${by}" fill="none"/><text><textPath href="#arc-${key}" startOffset="50%" text-anchor="middle">${esc(fields[key].name)}</textPath></text>`;
-    const [d1x, d1y] = at(end + gap / 2, 40), [d2x, d2y] = at(end + gap / 2, 250);
-    dividers += `<path d="M${d1x} ${d1y}L${d2x} ${d2y}"/>`;
-    angle = end + gap;
-  }
+    // Labels on the lower half run the other way round so they read upright.
+    const flip = mid > 95 && mid < 265, r = flip ? 288 : 274;
+    const [cx, cy] = at(flip ? mid + 50 : mid - 50, r), [dx, dy] = at(flip ? mid - 50 : mid + 50, r);
+    labels += `<path id="arc-${key}" d="M${cx} ${cy}A${r} ${r} 0 0 ${flip ? 0 : 1} ${dx} ${dy}" fill="none"/><text data-field="${key}"><textPath href="#arc-${key}" startOffset="50%" text-anchor="middle">${esc(fields[key].name)}</textPath></text>`;
+  });
   const first = project("iora-docqa");
   return `<div class="wheel" id="wheel">
-<svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><circle class="oval" cx="300" cy="300" r="250"/><circle class="ring" cx="300" cy="300" r="126"/><g class="div">${dividers}</g><rect class="pitch" x="291" y="272" width="18" height="56" rx="1.5"/>${lines}<g class="arc">${labels}</g></svg>
+<svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><defs><pattern id="mow" width="76" height="600" x="262" patternUnits="userSpaceOnUse"><rect class="mown" width="38" height="600"/></pattern><radialGradient id="trail" gradientUnits="userSpaceOnUse" cx="300" cy="300" r="${ROPE}"><stop class="chalk" offset=".2" stop-opacity=".08"/><stop class="chalk" offset=".72" stop-opacity=".9"/><stop class="chalk" offset="1"/></radialGradient><radialGradient id="shade"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".2"/></radialGradient></defs>
+<circle class="turf" cx="300" cy="300" r="262"/><circle cx="300" cy="300" r="262" fill="url(#mow)"/><circle cx="300" cy="300" r="262" fill="url(#shade)"/>${sectors}<circle class="ring" cx="300" cy="300" r="118"/><circle class="rope" cx="300" cy="300" r="${ROPE}"/><rect class="pitch" x="289" y="264" width="22" height="72" rx="2"/><path class="crease" d="M289 273H311M289 327H311"/>${shots}<g class="arc">${labels}</g></svg>
 <a class="readout" id="readout" href="/work/${first.slug}/"><strong>${esc(first.name)}</strong><span>${esc(first.line)}</span></a>
 </div>`;
 }
@@ -141,7 +143,7 @@ export function home(assets, xp) {
     title: "Ranbir Kumar: AI agents and robotics", path: "/", assets,
     description: "Ranbir Kumar builds AI agents, RAG systems and robots. AI Agent Intern at Lexsi Labs, Rover Lead at Technocrats Robotics, VIT Chennai.",
     body: `<section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><h1>${esc(c.headline)}</h1><p class="lede">${esc(c.intro)}</p><p class="actions"><a class="btn" href="#work">See the work</a><a class="btn btn-quiet" href="/${c.resume}" ${ext}>Resume</a><button class="btn btn-quiet" type="button" data-ask aria-haspopup="dialog">Ask a question</button></p></div>
-<div class="hero-map">${wheel()}<p class="note">Every line is a project. The longer the line, the bigger the build; the red ones reached the boundary. Pick one to read about it.</p></div></div></section>
+<div class="hero-map">${wheel()}<p class="note">Every shot is a project. The longer the shot, the bigger the build; a red ball means it reached the boundary. Pick one to read about it.</p></div></div></section>
 <section id="work"><span id="projects"></span><div class="wrap"><h2>Work</h2>${workList()}</div></section>
 ${experience(xp)}${research()}${about()}${contact()}
 <script type="application/ld+json">${JSON.stringify(person).replace(/</g, "\\u003c")}</script>`,
