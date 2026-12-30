@@ -17,7 +17,7 @@ ${x.image ? `<figure class="shot-img"><img src="/assets/${x.image.src}" width="$
     ["details", "Details", `<div class="facets">${facet("Problem", x.problem)}${facet("Approach", x.approach)}${facet("My part", x.role)}${facet("Result", x.result)}</div>`],
   ];
   if (x.log) views.push(["story", "Story", `<ol class="log">${x.log.map(([a, b]) => `<li><span>${esc(a)}</span><p>${esc(b)}</p></li>`).join("")}</ol>`]);
-  if (papers.length || awards.length) views.push(["recognition", "Recognition", `<ul class="linked">${papers.map((a) => `<li><a href="/research/">${esc(a.title)}</a> <span>${esc(a.status)}, ${esc(a.venue)}</span></li>`).join("")}${awards.map((a) => `<li><a href="/achievements/">${esc(a.title)}</a> <span>${esc(a.rank)}</span></li>`).join("")}</ul>`]);
+  if (papers.length || awards.length) views.push(["recognition", "Recognition", `<ul class="linked">${papers.map((a) => `<li><a href="/research/#${a.id}">${esc(a.title)}</a> <span>${esc(a.status)}, ${esc(a.venue)}</span></li>`).join("")}${awards.map((a) => `<li><a href="/achievements/#${a.id}">${esc(a.title)}</a> <span>${esc(a.rank)}</span></li>`).join("")}</ul>`]);
   const id = (v) => `${x.slug}-${v}`;
   return win({
     id: `work-${x.slug}`, url: `/work/${x.slug}/`, title: x.name, size: [900, 620], icon: file(x.field, x.field), named: true,

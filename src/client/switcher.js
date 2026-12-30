@@ -13,6 +13,9 @@ export function initSwitchers(scope = document) {
         views[n].classList.toggle("on", n === i);
       });
       views[i].closest(".pane-host").scrollTop = 0;
+      // In a narrow window the row of tabs scrolls sideways.
+      const tab = links[i], end = tab.offsetLeft + tab.offsetWidth;
+      if (tab.offsetLeft < nav.scrollLeft || end > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = tab.offsetLeft - 16;
       if (focus) links[i].focus();
     };
     links.forEach((a, i) => {

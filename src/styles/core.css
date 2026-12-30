@@ -110,7 +110,7 @@ main:focus,.win:focus{outline:none}
 
 /* Windows */
 .windows{position:absolute;inset:0;z-index:2;pointer-events:none}
-.win{position:absolute;inset:0;margin:auto;display:grid;width:min(var(--w),100% - 2rem);height:min(var(--h),100% - 1.5rem);background:var(--win);pointer-events:auto;animation:open var(--open) both}
+.win{container:win/inline-size;position:absolute;inset:0;margin:auto;display:grid;width:min(var(--w),100% - 2rem);height:min(var(--h),100% - 1.5rem);background:var(--win);pointer-events:auto;animation:open var(--open) both}
 /* Windows the script has moved are animated from there, not from CSS. */
 :root[data-theme] .win.placed{animation:none;transform-origin:50% 50%}
 :root[data-theme] .win.is-max{inset:0!important;width:100%!important;height:100%!important;border-radius:0}
@@ -143,6 +143,8 @@ html:not(.js) :is(.min,.max,[data-win-act]),[data-win=lost] :is(.min,.max){displ
 .side{overflow:auto;overscroll-behavior:contain}
 .pane-host{overflow:auto;overscroll-behavior:contain;padding:1.5rem}
 .js .panel-view:not(.on){display:none}
+.seg,.mailbox,[data-filter]{position:relative;scrollbar-width:none}
+.seg{min-width:0;overflow-x:auto}
 .view{display:flex}
 .view button{display:grid;place-items:center;border:0;background:none}
 

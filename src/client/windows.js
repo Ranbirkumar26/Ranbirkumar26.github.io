@@ -160,6 +160,17 @@ function show(rec, opener) {
   appear(rec, opener);
 }
 
+// Shows the part of a window that a link was about.
+function point(el, id) {
+  const tab = $$("[data-switch] a", el).find((a) => a.hash === `#${id}`);
+  if (tab) return tab.click();
+  const part = $$("[id]", el).find((n) => n.id === id);
+  if (!part) return;
+  for (const n of $$(".found", el)) n.classList.remove("found");
+  part.classList.add("found");
+  part.scrollIntoView({ block: "nearest" });
+}
+
 export async function go(href, opener) {
   const { pathname: url, hash } = new URL(href, location.href), trip = travel;
   if (!isApp(url)) { location.href = href; return; }
@@ -172,9 +183,10 @@ export async function go(href, opener) {
       show(rec, opener);
       render();
       commit(true);
-      if (hash) $(`.win.is-front [data-switch] a[href="${CSS.escape(hash)}"]`)?.click();
     }
-    rec.el.focus({ preventScroll: true });
+    // Ask starts at its question box; everything else at the window itself.
+    ($("[data-focus]", rec.el) || rec.el).focus({ preventScroll: true });
+    if (hash) point(rec.el, hash.slice(1));
   } catch { location.href = href; }
 }
 function drop(rec) {
@@ -312,6 +324,7 @@ export function initWindows(mountWindow) {
     place(rec, spot(rec));
     render();
   }
+  if (el && location.hash) point(el, location.hash.slice(1));
   if (wins?.length) ready = restore(wins); else { render(); commit(); }
   document.addEventListener("click", onClick);
   document.addEventListener("pointerover", warm);

@@ -33,7 +33,7 @@ export function buildKnowledge() {
   }
   add({ id: "topic.education", type: "topic", title: "Education", url: "education/",
     text: `Ranbir is studying for a ${p.education.degree} at ${p.education.school}, ${p.education.dates}, with a CGPA of ${p.education.cgpa} out of 10. Coursework includes ${list(p.education.coursework)}.` });
-  add({ id: "topic.certifications", type: "topic", title: "Certifications", url: "education/",
+  add({ id: "topic.certifications", type: "topic", title: "Certifications", url: "education/#certificates",
     text: `Ranbir's certifications include ${list(p.certifications.slice(0, 3).map((c) => `${c.title} (${c.by.split(",")[0]})`))}, along with further Cisco Networking Academy certificates linked on the site.` });
   add({ id: "topic.leadership", type: "topic", title: "Leadership", url: "work/rover-abhimanyu/",
     text: "Ranbir is Rover Lead at Technocrats Robotics, VIT Chennai. He leads 60 members through 5 sub-leads, runs workshops and manages a Rs. 10 lakh budget. At IORA he led delivery of DocQA as founding member and project manager." });

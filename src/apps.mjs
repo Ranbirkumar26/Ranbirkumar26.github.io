@@ -12,7 +12,7 @@ export const apps = [
     description: "The tools Ranbir Kumar works with, each linked to the projects that used it." },
   { id: "research", name: "Research", url: "/research/", icon: "book", size: [980, 650], colors: ["#9A7CF0", "#5A3FBA"],
     description: "Papers and the published patent by Ranbir Kumar, with their current status." },
-  { id: "education", name: "Education", url: "/education/", icon: "cap", size: [780, 440], colors: ["#45B3C4", "#1E7180"],
+  { id: "education", name: "Education", url: "/education/", icon: "cap", size: [780, 510], colors: ["#45B3C4", "#1E7180"],
     description: "Ranbir Kumar's degree, coursework and certificates." },
   { id: "about", name: "About Me", url: "/about/", icon: "person", size: [860, 500], colors: ["#98A4B8", "#566178"],
     description: "Who Ranbir Kumar is, how he got from robotics hardware to AI agents, and what he does off hours." },
