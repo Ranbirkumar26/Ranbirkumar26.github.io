@@ -20,6 +20,8 @@ export const apps = [
     description: "Ask a question about Ranbir Kumar's work and get an answer drawn from this site." },
   { id: "contact", name: "Contact", url: "/contact/", icon: "mail", size: [860, 540], colors: ["#4CA9F5", "#1766B4"],
     description: "Write to Ranbir Kumar, or find his email, phone, LinkedIn and GitHub." },
+  { id: "terminal", name: "Terminal", url: "/terminal/", icon: "terminal", size: [760, 480], colors: ["#4A505C", "#1D2027"], noindex: true,
+    description: "Explore Ranbir Kumar's portfolio by typing commands." },
 ];
 export const app = (id) => apps.find((a) => a.id === id);
 

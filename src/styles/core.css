@@ -123,9 +123,11 @@ main:focus,.win:focus{outline:none}
 .grip:is([data-dir=ne],[data-dir=sw]){cursor:nesw-resize}
 .grip:is([data-dir=nw],[data-dir=se]){cursor:nwse-resize}
 .is-max .grip{display:none}
+.ghost{position:absolute;border:2px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 22%,transparent);animation:ghost .14s ease-out}
+@keyframes ghost{from{opacity:0;transform:scale(.97)}}
 .dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .dragging .win{pointer-events:none}
-html:not(.js) :is(.min,.max,[data-win-act]),[data-win=lost] :is(.min,.max){display:none}
+html:not(.js) :is(.min,.max,.more,[data-win-act],[data-search]),[data-win=lost] :is(.min,.max,.more){display:none!important}
 .bar,.tools{touch-action:none}
 .bar{display:flex;align-items:center;min-width:0;user-select:none;-webkit-user-select:none}
 .ctl{display:flex;align-items:center;flex:none}
@@ -148,10 +150,15 @@ html:not(.js) :is(.min,.max,[data-win-act]),[data-win=lost] :is(.min,.max){displ
 .view{display:flex}
 .view button{display:grid;place-items:center;border:0;background:none}
 
+/* Right-click menu */
+.ctx{position:fixed;z-index:40;display:grid;min-width:13rem;outline:none}
+.ctx button{border:1px solid transparent;background:none;text-align:left;white-space:nowrap}
+.ctx button:disabled{color:var(--muted);opacity:.6;cursor:default}
+
 /* Changing desktops redraws open windows in place; they should not reopen. */
 .settled .win{animation:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.5s}
 
 /* The build is one HTML for both systems; each hides the other's furniture. */
-[data-theme="light"] :is(.menubar,.dock,.on-mac,.to-light),[data-theme="dark"] :is(.panel,.on-plasma,.to-dark){display:none}
+[data-theme="light"] :is(.menubar,.dock,.on-mac,.to-light),[data-theme="dark"] :is(.panel,.on-plasma,.to-dark,.more){display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

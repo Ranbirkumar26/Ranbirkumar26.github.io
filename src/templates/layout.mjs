@@ -28,7 +28,7 @@ ${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" hr
 <link rel="stylesheet" href="/${assets.css}">
 <script type="module" src="/${assets.js}"></script>
 </head>
-<body data-title="${homeTitle}" data-api="${API}" data-status="${STATUS}" data-assistant="/${assets.assistant}">
+<body data-title="${homeTitle}" data-api="${API}" data-status="${STATUS}" data-assistant="/${assets.assistant}" data-search-url="/${assets.search}" data-terminal-url="/${assets.terminal}">
 <a class="skip" href="#main">Skip to content</a>
 ${shell({ window, open })}
 ${after}</body>

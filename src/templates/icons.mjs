@@ -26,6 +26,8 @@ const GLYPHS = {
   back: `<path d="m15 5-7 7 7 7"/>`, next: `<path d="m9 5 7 7-7 7"/>`,
   grid: `<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>`, list: `<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>`,
   bell: `<path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4"/>`, "bell-off": `<path d="M6 17v-6c0-1 .2-1.800.6-2.600M9.500 5.500A6 6 0 0 1 18 11v4M16.500 18.500h-12L6 17M10 21h4M4 4l16 16"/>`,
+  menu: `<path d="M5 7.5h14M5 12h14M5 16.500h14"/>`, search: `<circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5.500 5.500"/>`,
+  terminal: `<path d="M3 5h18v14H3zM6.500 9l3 3-3 3M12 15h4.500"/>`,
   desktop: `<path d="M3 4.500h18v12H3zM9 20h6M12 16.500V20"/>`,
 };
 const BRAND = {

@@ -37,10 +37,11 @@
   .menu summary{display:flex;align-items:center;height:100%;padding:0 .625rem;border-radius:5px;list-style:none;cursor:default}
   .menu summary::-webkit-details-marker{display:none}
   .menu[open] summary,.menu summary:hover{background:rgb(255 255 255/.16)}
-  .menu-list{position:absolute;left:0;top:calc(100% + 5px);display:grid;min-width:14rem;padding:.3rem;border:1px solid rgb(255 255 255/.16);border-radius:9px;background:rgb(36 39 49/.97);box-shadow:0 14px 40px rgb(0 0 0/.5)}
-  .menu-list :is(a,button){display:flex;align-items:center;gap:.5rem;min-height:1.75rem;padding:.15rem .625rem;border:0;border-radius:5px;background:none;text-align:left;text-decoration:none;white-space:nowrap}
-  .menu-list :is(a,button):is(:hover,:focus-visible){background:var(--accent);color:var(--accent-ink);outline:none}
-  .menu-list hr{width:calc(100% - 1.25rem);margin:.3rem auto;border:0;border-top:1px solid rgb(255 255 255/.14)}
+  .menu-list{position:absolute;left:0;top:calc(100% + 5px);display:grid;min-width:14rem}
+  :is(.menu-list,.ctx){padding:.3rem;border:1px solid rgb(255 255 255/.16);border-radius:9px;background:rgb(36 39 49/.97);box-shadow:0 14px 40px rgb(0 0 0/.5)}
+  :is(.menu-list a,.menu-list button,.ctx button){display:flex;align-items:center;gap:.5rem;min-height:1.75rem;padding:.15rem .625rem;border:0;border-radius:5px;background:none;text-align:left;text-decoration:none;white-space:nowrap}
+  :is(.menu-list a,.menu-list button,.ctx button):is(:hover,:focus-visible){background:var(--accent);color:var(--accent-ink);outline:none}
+  :is(.menu-list,.ctx) hr{width:calc(100% - 1.25rem);margin:.3rem auto;border:0;border-top:1px solid rgb(255 255 255/.14)}
   .stat{display:grid;place-items:center;height:100%;padding:0 .625rem;border:0;border-radius:5px;background:none}
   .stat:hover{background:rgb(255 255 255/.16)}
   .clock{padding:0 .5rem;font-variant-numeric:tabular-nums}
@@ -75,7 +76,7 @@
   .dock-shelf{display:contents}
   .dock-shelf .dock-item{align-self:center}
   .dock-shelf :is(.tile,.folder,.doc){--s:2.75rem}
-  .menu-list button:disabled{color:var(--muted);opacity:.6;background:none}
+  :is(.menu-list,.ctx) button:disabled{color:var(--muted);opacity:.6;background:none}
   .win-list{display:grid}
   .win-list:not(:empty){margin-top:.3rem;padding-top:.3rem;border-top:1px solid rgb(255 255 255/.14)}
   .seg{display:flex;padding:2px;border-radius:7px;background:rgb(0 0 0/.28)}

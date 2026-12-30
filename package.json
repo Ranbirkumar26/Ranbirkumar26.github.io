@@ -7,7 +7,7 @@
     "build": "node scripts/build.mjs",
     "start": "node backend/server.mjs",
     "dev": "API_BASE=http://localhost:8787 node scripts/build.mjs && node backend/server.mjs",
-    "test": "node --test --test-concurrency=2 test/site.test.mjs test/backend.test.mjs test/geometry.test.mjs test/desktop.test.mjs test/windows.test.mjs test/apps.test.mjs test/motion.test.mjs",
+    "test": "node --test --test-concurrency=2 test/site.test.mjs test/backend.test.mjs test/geometry.test.mjs test/search.test.mjs test/terminal.test.mjs test/desktop.test.mjs test/windows.test.mjs test/apps.test.mjs test/motion.test.mjs test/extras.test.mjs",
     "eval": "node eval/run.mjs"
   },
   "engines": {

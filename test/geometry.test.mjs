@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MIN, REACH, centre, inside, move, resize } from "../src/client/geometry.js";
+import { MIN, REACH, centre, half, inside, move, resize, tile, zone } from "../src/client/geometry.js";
 
 const area = { w: 1440, h: 780 };
 const r = { x: 300, y: 100, w: 800, h: 500 };
@@ -36,4 +36,33 @@ test("resizing moves only the pulled edge and stops at the smallest size", () =>
 test("a smaller desk pulls windows back in", () => {
   assert.deepEqual(inside({ x: 900, y: 600, w: 800, h: 500 }, { w: 1000, h: 600 }), { x: 200, y: 100, w: 800, h: 500 });
   assert.deepEqual(inside(r, { w: 600, h: 400 }), { x: 0, y: 0, w: 600, h: 400 });
+});
+
+test("edges offer half or full size, and only when half is big enough to use", () => {
+  assert.equal(zone(2, 300, area), "left");
+  assert.equal(zone(-40, 300, area), "left");
+  assert.equal(zone(area.w - 1, 300, area), "right");
+  assert.equal(zone(700, 1, area), "max");
+  assert.equal(zone(700, 25, area), null);
+  assert.equal(zone(2, 300, { w: 700, h: 600 }), null);
+  assert.equal(half("left", { w: 700, h: 600 }), null);
+});
+
+test("two halves meet with no gap or overlap, on odd widths too", () => {
+  for (const w of [1440, 1441]) {
+    const [l, r] = ["left", "right"].map((s) => half(s, { w, h: 780 }));
+    assert.deepEqual([l.x, l.x + l.w, r.x + r.w, l.h], [0, r.x, w, 780]);
+  }
+});
+
+test("tidying three or four windows covers the desk exactly", () => {
+  for (const n of [3, 4]) {
+    const all = tile(n, area);
+    assert.equal(all.length, n);
+    assert.equal(all.reduce((sum, t) => sum + t.w * t.h, 0), area.w * area.h);
+    for (const t of all) assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.w <= area.w && t.y + t.h <= area.h);
+  }
+  assert.equal(tile(5, area), null);
+  assert.equal(tile(3, { w: 700, h: 700 }), null);
+  assert.equal(tile(4, { w: 1000, h: 400 }), null, "quarters would be too short to read");
 });

@@ -1,6 +1,6 @@
 // Menu bar, launcher, dock and clock. Menus are <details>, so they open without
 // this script; it adds the behaviour people expect from a desktop.
-import { $, $$ } from "./dom.js";
+import { $, $$, rove } from "./dom.js";
 
 function menus() {
   const all = $$('details[name="menubar"]');
@@ -13,9 +13,7 @@ function menus() {
     const open = all.find((d) => d.open);
     if (!open) return;
     if (e.key === "Escape") { closeAll(); $("summary", open).focus(); }
-    const items = $$("a, button", open), at = items.indexOf(document.activeElement);
-    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-    if (step) { e.preventDefault(); items[(at + step + items.length) % items.length].focus(); }
+    rove(e, $$("a, button:enabled", open));
   });
   // Once one menu is open, sliding along the bar opens its neighbours.
   for (const d of $$(".menubar details")) d.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && $(".menubar details[open]") && !d.open) { closeAll(); d.open = true; } });

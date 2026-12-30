@@ -16,8 +16,9 @@ import { projectWindow } from "./apps/project.mjs";
 import { projectsWindow } from "./apps/projects.mjs";
 import { researchWindow } from "./apps/research.mjs";
 import { skillsWindow } from "./apps/skills.mjs";
+import { terminalWindow } from "./apps/terminal.mjs";
 
-const windows = { projects: projectsWindow, experience: experienceWindow, skills: skillsWindow, achievements: achievementsWindow, research: researchWindow, education: educationWindow, about: aboutWindow, ask: askWindow, contact: contactWindow };
+const windows = { projects: projectsWindow, experience: experienceWindow, skills: skillsWindow, achievements: achievementsWindow, research: researchWindow, education: educationWindow, about: aboutWindow, ask: askWindow, contact: contactWindow, terminal: terminalWindow };
 
 export function pages(assets) {
   const person = { "@context": "https://schema.org", "@type": "Person", name: c.name, url: c.site, jobTitle: "AI Agent Intern", worksFor: { "@type": "Organization", name: "Lexsi Labs" }, alumniOf: "Vellore Institute of Technology, Chennai", sameAs: [c.github, c.linkedin] };

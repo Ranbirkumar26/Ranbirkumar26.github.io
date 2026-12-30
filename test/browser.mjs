@@ -42,4 +42,5 @@ export async function open(path, theme, { clock, notes, ...options } = {}) {
 }
 // Runs a test once per desktop, and fails it on any script error.
 export const each = (name, run) => { for (const theme of ["dark", "light"]) test(`${theme}: ${name}`, async () => { const pages = []; await run(theme, async (...a) => { const p = await open(...a); pages.push(p); return p; }); for (const p of pages) { assert.deepEqual(p.errors, []); await p.context().close(); } }); };
-export const frontId = (page) => page.locator(".win").getAttribute("data-win");
+// [data-win]: a window that is still loading has the shape but no name yet.
+export const frontId = (page) => page.locator(".win[data-win]").getAttribute("data-win");

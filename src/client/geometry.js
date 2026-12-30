@@ -26,3 +26,29 @@ export function resize(r, dir, dx, dy, area) {
   if (dir.includes("n")) y = clamp(y + dy, 0, bottom - MIN.h);
   return { x, y, w: right - x, h: bottom - y };
 }
+
+/* Snapping. Two readable windows need twice the smallest width, so a desk
+   narrower than that offers full size only. */
+const EDGE = 8, TOP = 4;
+export function half(side, area) {
+  if (area.w < MIN.w * 2) return null;
+  const w = Math.floor(area.w / 2);
+  return side === "left" ? { x: 0, y: 0, w, h: area.h } : { x: w, y: 0, w: area.w - w, h: area.h };
+}
+// What a window let go at this point would become. Dragged past an edge counts:
+// a browser that isn't full screen lets the pointer leave the desk.
+export function zone(x, y, area) {
+  if (half("left", area)) {
+    if (x <= EDGE) return "left";
+    if (x >= area.w - EDGE) return "right";
+  }
+  return y <= TOP ? "max" : null;
+}
+// Three or four windows side by side, or null when they wouldn't be readable.
+export function tile(n, area) {
+  const l = half("left", area), r = half("right", area), h = Math.floor(area.h / 2);
+  if (n < 3 || n > 4 || !l || h < MIN.h) return null;
+  const split = (s) => [{ ...s, h }, { ...s, y: h, h: area.h - h }];
+  const [lt, lb] = split(l), [rt, rb] = split(r);
+  return n === 3 ? [l, rt, rb] : [lt, rt, lb, rb];
+}

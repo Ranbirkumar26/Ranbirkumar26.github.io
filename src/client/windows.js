@@ -6,7 +6,7 @@
 // moving and minimising only update the current entry. Each entry carries the
 // full layout, which is also what brings the desk back after a reload.
 import { $, $$, calm, os } from "./dom.js";
-import { centre, inside, move, resize } from "./geometry.js";
+import { centre, half, inside, move, resize, tile, zone } from "./geometry.js";
 
 const desk = $("#main"), layer = $("#windows"), root = document.documentElement;
 const records = new Map(); // url -> window, kept after closing so drafts survive
@@ -30,7 +30,7 @@ function fetchPage(url) {
 
 function adopt(el, pageTitle) {
   const id = el.dataset.win, px = (v) => parseInt(el.style.getPropertyValue(v), 10);
-  const rec = { url: el.dataset.url, title: el.dataset.title, app: id.startsWith("work-") ? "projects" : id, pageTitle, el, size: [px("--w"), px("--h")], step: 0, rect: null, min: false, max: false };
+  const rec = { url: el.dataset.url, title: el.dataset.title, app: id.startsWith("work-") ? "projects" : id, pageTitle, el, size: [px("--w"), px("--h")], step: 0, rect: null, snap: null, min: false, max: false };
   for (const dir of ["n", "s", "e", "w", "ne", "nw", "se", "sw"]) {
     const grip = document.createElement("i");
     grip.className = "grip";
@@ -68,7 +68,8 @@ const place = (rec, r) => Object.assign(rec.el.style, { inset: "auto", margin: "
 // A position belongs to the desk size it was chosen on. On any other size the
 // window is pulled back in, without forgetting where it was.
 const spot = (rec) => {
-  const now = area(), r = rec.rect;
+  const now = area(), r = rec.rect, side = rec.snap && half(rec.snap, now);
+  if (side) return side;
   return !r ? centre(rec.size, now, rec.step) : r.on[0] === now.w && r.on[1] === now.h ? r : inside(r, now);
 };
 const current = (rec) => ({ x: rec.el.offsetLeft, y: rec.el.offsetTop, w: rec.el.offsetWidth, h: rec.el.offsetHeight });
@@ -100,7 +101,7 @@ function render() {
 }
 function commit(push) {
   const url = front()?.url || "/", here = url === location.pathname ? location.pathname + location.search + location.hash : url;
-  const state = { wins: order.map(({ url, rect, step, min, max }) => ({ url, rect, step, min, max })) };
+  const state = { wins: order.map(({ url, rect, step, snap, min, max }) => ({ url, rect, step, snap, min, max })) };
   history[push ? "pushState" : "replaceState"](state, "", here);
 }
 
@@ -182,6 +183,9 @@ function point(el, id) {
   if (tab) return tab.click();
   const part = $$("[id]", el).find((n) => n.id === id);
   if (!part) return;
+  const away = part.closest(".panel-view:not(.on)"), more = $("details", part);
+  if (away) $(`#tab-${away.id}`, el).click();
+  if (more) more.open = true;
   for (const n of $$(".found", el)) n.classList.remove("found");
   part.classList.add("found");
   part.scrollIntoView({ block: "nearest" });
@@ -236,13 +240,34 @@ function minimise(rec) {
   commit();
   focusFront(root.dataset.theme === "dark" ? rec.tile : rec.task);
 }
-function maximise(rec) {
-  rec.max = !rec.max;
-  if (!rec.max) place(rec, spot(rec));
+// Moves windows to a new place they were sent to, rather than dragged to.
+function reshape(recs, change) {
+  const was = recs.map(current);
+  recs.forEach(change);
+  for (const rec of recs) place(rec, spot(rec));
   render();
+  recs.forEach((rec, i) => animate(rec, [{ left: `${was[i].x}px`, top: `${was[i].y}px`, width: `${was[i].w}px`, height: `${was[i].h}px` }, {}]).catch(() => {}));
   commit();
 }
-function showDesktop() {
+const maximise = (rec) => reshape([rec], () => { rec.max = !rec.max; });
+// Asking for the half it already fills gives the old size back.
+const snap = (rec, side) => reshape([rec], () => { rec.snap = rec.snap === side && !rec.max ? null : side; rec.max = false; });
+function tidy() {
+  const seen = order.filter((r) => !r.min).sort((a, b) => a.since - b.since), now = area(), rects = tile(seen.length, now);
+  const halves = seen.length === 2 && half("left", now);
+  reshape(seen, (rec, i) => Object.assign(rec, { max: false, step: i, snap: halves ? ["left", "right"][i] : null, rect: rects && { ...rects[i], on: [now.w, now.h] } }));
+}
+const acts = { min: minimise, max: maximise, left: (rec) => snap(rec, "left"), right: (rec) => snap(rec, "right"), tidy, close, show: () => {} };
+export const windowOf = (el) => order.find((r) => r.el.contains(el) || r.task.contains(el) || r.tile.contains(el));
+export const anyVisible = () => Boolean(front());
+export function act(name, rec = front()) {
+  if (!rec) return;
+  // From the taskbar or dock it may be behind others, or minimised.
+  if (/^(max|left|right|show)$/.test(name) && (rec.min || rec !== front())) { activate(rec); commit(); }
+  acts[name](rec);
+  if (order.includes(rec) && !rec.min) rec.el.focus({ preventScroll: true });
+}
+export function showDesktop() {
   const seen = order.filter((r) => !r.min);
   if (seen.length) { seen.forEach(tuck); hiddenByDesk = seen; } else hiddenByDesk.slice().forEach((r) => { if (order.includes(r)) activate(r); });
   commit();
@@ -260,7 +285,7 @@ async function restore(wins) {
   order = next.map(([rec]) => rec);
   next.forEach(([rec, w], i) => {
     const open = had.includes(rec), was = open && !rec.min;
-    Object.assign(rec, { rect: w.rect, step: w.step, min: w.min, max: w.max });
+    Object.assign(rec, { rect: w.rect, step: w.step, snap: w.snap, min: w.min, max: w.max });
     if (!open) { rec.since = performance.now() + i; attach(rec); }
     rec.el.hidden = rec.min;
     rec.el.inert = false;
@@ -270,6 +295,15 @@ async function restore(wins) {
   hiddenByDesk = [];
   render();
   commit();
+}
+
+// The shape a dragged window would take if let go now.
+const ghost = Object.assign(document.createElement("i"), { className: "ghost" });
+function preview(target, now) {
+  if (!target) return ghost.remove();
+  const r = target === "max" ? { x: 0, y: 0, ...now } : half(target, now);
+  Object.assign(ghost.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, zIndex: order.length - 1 });
+  if (!ghost.isConnected) layer.append(ghost);
 }
 
 /* Pointer: drag by the title bar or toolbar, resize by the edges */
@@ -285,8 +319,8 @@ function bind(rec) {
     const dir = e.target.dataset.dir;
     if (e.button || (!dir && (!e.target.closest(".bar, .tools") || e.target.closest("a, button, .seg, .view")))) return;
     if (dir && rec.max) return;
-    const grip = e.target;
-    let start = current(rec), moved = false;
+    const grip = e.target, before = rec.rect;
+    let start = current(rec), moved = false, target = null;
     const onMove = (m) => {
       const dx = m.clientX - e.clientX, dy = m.clientY - e.clientY;
       if (!moved && Math.hypot(dx, dy) < 4) return;
@@ -294,7 +328,9 @@ function bind(rec) {
         moved = true;
         grip.setPointerCapture(e.pointerId);
         root.classList.add("dragging");
-        if (rec.max) { // pulled out of full size: keep the bar under the pointer
+        if (dir) rec.snap = null; // it keeps its place, minus the edge being pulled
+        else if (rec.max || rec.snap) { // pulled away: keep the bar under the pointer
+          rec.snap = null;
           const old = spot(rec), at = e.clientX - desk.getBoundingClientRect().left;
           start = { ...old, x: Math.round(at - old.w * (at / start.w)), y: 0 };
           rec.max = false;
@@ -304,12 +340,18 @@ function bind(rec) {
       const now = area();
       rec.rect = { ...(dir ? resize(start, dir, dx, dy, now) : move(start, dx, dy, now)), on: [now.w, now.h] };
       place(rec, rec.rect);
+      if (!dir) preview(target = zone(m.clientX, m.clientY - desk.getBoundingClientRect().top, now), now);
     };
-    const onEnd = () => {
+    const onEnd = (u) => {
       for (const t of ["pointerup", "pointercancel"]) removeEventListener(t, onEnd);
       removeEventListener("pointermove", onMove);
       root.classList.remove("dragging");
-      if (moved) commit();
+      preview(null);
+      if (!moved) return;
+      if (!target || u.type !== "pointerup") return commit();
+      // Pulled away again, it should go back to where it was, not to the edge.
+      if (before) rec.rect = before; else rec.rect = { ...start, on: [area().w, area().h] };
+      reshape([rec], () => { if (target === "max") rec.max = true; else rec.snap = target; });
     };
     addEventListener("pointermove", onMove);
     for (const t of ["pointerup", "pointercancel"]) addEventListener(t, onEnd);
@@ -317,8 +359,8 @@ function bind(rec) {
 }
 
 function onClick(e) {
-  const act = e.target.closest("[data-win-act]");
-  if (act && front()) return { min: minimise, max: maximise, close }[act.dataset.winAct](front());
+  const button = e.target.closest("[data-win-act]");
+  if (button) return act(button.dataset.winAct);
   const a = e.target.closest("a[href]");
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute("download")) return;
   const href = a.getAttribute("href"), to = new URL(href, location.href);
@@ -344,7 +386,7 @@ export function initWindows(mountWindow) {
   if (el?.dataset.win === "lost") return; // the 404 page is only a page
   if (el) {
     const rec = Object.assign(adopt(el, document.title), { mounted: true, since: 0 }), saved = wins?.find((w) => w.url === rec.url);
-    if (saved) Object.assign(rec, { rect: saved.rect, step: saved.step, max: saved.max });
+    if (saved) Object.assign(rec, { rect: saved.rect, step: saved.step, snap: saved.snap, max: saved.max });
     order = [rec];
     place(rec, spot(rec));
     render();

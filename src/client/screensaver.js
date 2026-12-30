@@ -73,7 +73,7 @@ export function initScreensaver() {
   }
 
   const blocked = () => calm() || document.hidden || root.classList.contains("boot") && $(".startup") || $("#main").hasAttribute("data-busy")
-    || $('details[name="menubar"][open]') || $$("#windows :is(input,textarea)").some((f) => f.value.trim());
+    || $('details[name="menubar"][open], dialog[open], #ctx:not([hidden])') || $$("#windows :is(input,textarea)").some((f) => f.value.trim());
   const watch = () => {
     const left = last + IDLE - Date.now();
     if (!running && left <= 0 && !blocked()) start();

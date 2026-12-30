@@ -9,7 +9,7 @@ export const projectSize = [900, 620];
 export function win({ id, url, title, size, icon, nav = "", tools = "", side = "", main, cls = "", named = false }) {
   const name = named ? "p" : "h1";
   return `<article class="win" data-win="${id}" data-url="${url}" data-title="${esc(title)}" tabindex="-1" aria-label="${esc(title)}" style="--w:${size[0]}px;--h:${size[1]}px">
-<header class="bar"><div class="ctl"><a class="c close" href="/" aria-label="Close ${esc(title)}">${glyph("close")}</a><button class="c min" type="button" aria-label="Minimise">${glyph("min")}</button><button class="c max" type="button" aria-label="Maximise">${glyph("max", "g on-plasma")}${glyph("plus", "g on-mac")}</button></div><${name} class="bar-title">${icon}<span>${esc(title)}</span></${name}></header>
+<header class="bar"><div class="ctl"><a class="c close" href="/" aria-label="Close ${esc(title)}">${glyph("close")}</a><button class="c min" type="button" aria-label="Minimise">${glyph("min")}</button><button class="c max" type="button" aria-label="Maximise">${glyph("max", "g on-plasma")}${glyph("plus", "g on-mac")}</button></div><button class="c more" type="button" aria-label="Window menu" aria-haspopup="menu">${glyph("menu")}</button><${name} class="bar-title">${icon}<span>${esc(title)}</span></${name}></header>
 <div class="tools">${nav}${tools}</div>
 <div class="win-body ${cls}">${side ? `<aside class="side">${side}</aside>` : ""}<div class="pane-host" tabindex="0" role="region" aria-label="${esc(title)} content">${main}</div></div>
 </article>`;

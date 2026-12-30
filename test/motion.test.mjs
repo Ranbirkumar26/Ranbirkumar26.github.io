@@ -120,7 +120,7 @@ describe("motion", { concurrency: 2 }, () => {
 
   each("achievement cards arrive politely and open their source", async (theme, go) => {
     const page = await go("/", theme, { clock: true, notes: true });
-    const card = page.locator(".note");
+    const card = page.locator(".card");
     await page.clock.runFor(2000);
     assert.equal(await card.count(), 0, "not straight away");
     await page.clock.runFor(8000);
@@ -141,17 +141,22 @@ describe("motion", { concurrency: 2 }, () => {
     assert.equal(await card.count(), 0);
   });
 
+  each("a project's own note is plain text, not a card", async (theme, go) => {
+    const page = await go("/work/iora-docqa/", theme);
+    assert.deepEqual(await page.locator(".win .note").evaluate((n) => { const c = getComputedStyle(n); return [c.borderTopWidth, c.boxShadow, c.backgroundColor]; }), ["0px", "none", "rgba(0, 0, 0, 0)"]);
+  });
+
   each("cards can be turned off, and back on", async (theme, go) => {
     const page = await go("/", theme, { clock: true, notes: true });
     await page.clock.runFor(10000);
-    await page.locator(".note").getByRole("button", { name: "Turn off" }).click();
+    await page.locator(".card").getByRole("button", { name: "Turn off" }).click();
     const bell = page.locator("[data-notes-toggle]:visible");
     assert.equal(await bell.getAttribute("aria-pressed"), "false");
     await page.reload();
     await page.clock.runFor(100000);
-    assert.equal(await page.locator(".note").count(), 0);
+    assert.equal(await page.locator(".card").count(), 0);
     await bell.click();
-    await page.locator(".note").waitFor();
+    await page.locator(".card").waitFor();
     assert.equal(await bell.getAttribute("aria-pressed"), "true");
   });
 
@@ -159,7 +164,7 @@ describe("motion", { concurrency: 2 }, () => {
     const page = await go("/", theme, { clock: true, notes: true, viewport: { width, height } });
     await page.evaluate(() => { const w = JSON.parse(document.querySelector("#os-data").textContent).facts; localStorage.setItem("facts", JSON.stringify(w.filter((f) => f.url !== "/research/#terrain").map((f) => f.url))); });
     await page.clock.runFor(8000);
-    const card = await page.locator(".note").boundingBox();
+    const card = await page.locator(".card").boundingBox();
     for (const el of await page.locator(".w-actions .btn, .icon, .dock-bar:visible, .panel:visible").all()) {
       const b = await el.boundingBox();
       const apart = b.x >= card.x + card.width || b.x + b.width <= card.x || b.y >= card.y + card.height || b.y + b.height <= card.y;

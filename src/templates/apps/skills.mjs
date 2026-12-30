@@ -1,6 +1,6 @@
 import { projects } from "../../../content/projects.mjs";
 import { skillGroups } from "../../../content/profile.mjs";
-import { esc, projectLink } from "../util.mjs";
+import { esc, projectLink, skillId } from "../util.mjs";
 import { appTile } from "../icons.mjs";
 import { win, switcher, panel } from "../window.mjs";
 
@@ -12,7 +12,7 @@ function row(skill) {
   const note = used.length ? `${used.length} ${used.length === 1 ? "project" : "projects"}` : "No project shown here";
   const head = `<span class="skill-name">${esc(skill)}</span>${cells}<span class="skill-note">${note}</span>`;
   const body = used.length ? `<details name="skill"><summary>${head}</summary><p>${used.map((x) => projectLink(x.slug)).join("")}</p></details>` : `<div class="skill-plain">${head}</div>`;
-  return `<li data-skill="${esc(skill)}" data-count="${used.length}">${body}</li>`;
+  return `<li id="${skillId(skill)}" data-skill="${esc(skill)}" data-count="${used.length}">${body}</li>`;
 }
 
 export function skillsWindow(app) {
