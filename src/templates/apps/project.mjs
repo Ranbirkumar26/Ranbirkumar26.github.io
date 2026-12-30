@@ -2,7 +2,7 @@ import { projects, fields } from "../../../content/projects.mjs";
 import * as p from "../../../content/profile.mjs";
 import { esc, ext } from "../util.mjs";
 import { file, glyph } from "../icons.mjs";
-import { win, switcher, panel } from "../window.mjs";
+import { projectSize, win, switcher, panel } from "../window.mjs";
 
 export function projectWindow(x, i) {
   const prev = projects[(i - 1 + projects.length) % projects.length], next = projects[(i + 1) % projects.length];
@@ -20,7 +20,7 @@ ${x.image ? `<figure class="shot-img"><img src="/assets/${x.image.src}" width="$
   if (papers.length || awards.length) views.push(["recognition", "Recognition", `<ul class="linked">${papers.map((a) => `<li><a href="/research/#${a.id}">${esc(a.title)}</a> <span>${esc(a.status)}, ${esc(a.venue)}</span></li>`).join("")}${awards.map((a) => `<li><a href="/achievements/#${a.id}">${esc(a.title)}</a> <span>${esc(a.rank)}</span></li>`).join("")}</ul>`]);
   const id = (v) => `${x.slug}-${v}`;
   return win({
-    id: `work-${x.slug}`, url: `/work/${x.slug}/`, title: x.name, size: [900, 620], icon: file(x.field, x.field), named: true,
+    id: `work-${x.slug}`, url: `/work/${x.slug}/`, title: x.name, size: projectSize, icon: file(x.field, x.field), named: true,
     nav: `<a class="to-folder" href="/projects/">${glyph("back")}<span>Projects</span></a>`,
     tools: switcher(`${x.name} sections`, views.map(([v, name]) => [id(v), name])),
     main: `<div class="work"><header class="work-head">${file(x.field, x.field)}<div><p class="work-field">${esc(fields[x.field].name)}</p><h1>${esc(x.name)}</h1><p class="work-line">${esc(x.line)}</p></div></header>

@@ -5,19 +5,19 @@
 // History: opening and closing add an entry, so Back undoes either. Focusing,
 // moving and minimising only update the current entry. Each entry carries the
 // full layout, which is also what brings the desk back after a reload.
-import { $, $$ } from "./dom.js";
+import { $, $$, calm, os } from "./dom.js";
 import { centre, inside, move, resize } from "./geometry.js";
 
 const desk = $("#main"), layer = $("#windows"), root = document.documentElement;
 const records = new Map(); // url -> window, kept after closing so drafts survive
 const pages = new Map(); // url -> pending page
+const waits = new Map(); // url -> window still loading
 let order = []; // open windows, back to front
 let hiddenByDesk = [], travel = 0, ready = Promise.resolve(), mount = () => {};
 
 const area = () => ({ w: desk.clientWidth, h: desk.clientHeight });
 const front = () => order.findLast((r) => !r.min);
 const isApp = (path) => /^\/(work\/)?[\w-]+\/$/.test(path);
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function fetchPage(url) {
   if (!pages.has(url)) pages.set(url, fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => {
@@ -86,7 +86,7 @@ function render() {
     rec.task.classList.toggle("is-min", rec.min);
     if (rec === top) rec.task.setAttribute("aria-current", "true"); else rec.task.removeAttribute("aria-current");
   });
-  desk.toggleAttribute("data-busy", Boolean(top));
+  desk.toggleAttribute("data-busy", Boolean(top || $(".waiting", layer)));
   $("[data-front]").textContent = top?.title || "Desktop";
   document.title = top?.pageTitle || document.body.dataset.title;
   for (const a of $$("[data-app]")) a.toggleAttribute("data-open", order.some((r) => r.app === a.dataset.app));
@@ -148,7 +148,7 @@ function activate(rec, from) {
   if (was) { rec.el.hidden = false; place(rec, spot(rec)); appear(rec, from || anchor(rec)); }
   render();
 }
-function show(rec, opener) {
+function show(rec, opener, waited) {
   rec.min = false;
   rec.since = performance.now();
   rec.opener = opener;
@@ -157,7 +157,23 @@ function show(rec, opener) {
   rec.el.hidden = false;
   place(rec, spot(rec));
   raise(rec);
-  appear(rec, opener);
+  if (!waited) return appear(rec, opener);
+  // Its shape is already on screen, so only the content arrives.
+  rec.el.inert = false;
+  animate(rec, [{ opacity: 0.4 }, {}]).catch(() => {});
+}
+
+// Stands in for a window whose page is slow: same size, same place.
+function hold(url, wait) {
+  const known = os.wins[url];
+  if (!known) return;
+  const [title, w, h] = known, el = $("#waiting").content.firstElementChild.cloneNode(true);
+  $(".bar-title span", el).textContent = title;
+  $(".close", el).addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); wait.off = true; el.remove(); render(); focusFront(); });
+  place({ el }, centre([w, h], area(), order.filter((r) => !r.min).length));
+  wait.el = el;
+  layer.append(el);
+  render();
 }
 
 // Shows the part of a window that a link was about.
@@ -174,20 +190,29 @@ function point(el, id) {
 export async function go(href, opener) {
   const { pathname: url, hash } = new URL(href, location.href), trip = travel;
   if (!isApp(url)) { location.href = href; return; }
+  if (waits.has(url)) return;
+  const wait = {}, timer = setTimeout(hold, 150, url, wait);
+  waits.set(url, wait);
   try {
     await ready;
     const rec = await load(url);
-    if (trip !== travel) return; // Back was pressed while the page loaded
+    if (trip !== travel || wait.off) return; // Back or Close was pressed while the page loaded
     if (order.includes(rec)) { activate(rec); commit(); } else {
       hiddenByDesk = [];
-      show(rec, opener);
+      show(rec, opener, Boolean(wait.el));
+      wait.el?.remove();
       render();
       commit(true);
+      document.dispatchEvent(new Event("appopen"));
     }
     // Ask starts at its question box; everything else at the window itself.
     ($("[data-focus]", rec.el) || rec.el).focus({ preventScroll: true });
     if (hash) point(rec.el, hash.slice(1));
-  } catch { location.href = href; }
+  } catch { if (!wait.off) location.href = href; } finally {
+    clearTimeout(timer);
+    waits.delete(url);
+    if (wait.el?.isConnected) { wait.el.remove(); render(); }
+  }
 }
 function drop(rec) {
   order = order.filter((r) => r !== rec);

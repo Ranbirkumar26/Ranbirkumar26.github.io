@@ -29,11 +29,12 @@ const save = async (name, ext, text) => {
 // Each wallpaper is only downloaded by the desktop that uses it.
 const wall = { day: await save("morning", "svg", morning()), night: await save("stands", "svg", stands()) };
 const tokens = `:root{color-scheme:light;${vars(light)};--wall:url(/${wall.day})}:root[data-theme="dark"]{color-scheme:dark;${vars(dark)};--wall:none;--stands:url(/${wall.night})}`;
-const sheets = await Promise.all(["core", "apps", "mac", "plasma", "phone"].map((f) => readFile(`${root}src/styles/${f}.css`, "utf8")));
+const sheets = await Promise.all(["core", "apps", "mac", "plasma", "motion", "phone"].map((f) => readFile(`${root}src/styles/${f}.css`, "utf8")));
 const style = await build({ absWorkingDir: root, stdin: { contents: tokens + sheets.join("\n"), loader: "css" }, minify: true, write: false, target: ["chrome111", "safari16", "firefox115"] });
 
-// Runs before first paint so the chosen theme never flashes.
-const themeScript = `(()=>{let t;try{t=localStorage.getItem("theme")}catch{}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";const d=document.documentElement;d.dataset.theme=t;d.classList.add("js");document.querySelector('meta[name="theme-color"]').content=t==="dark"?"${dark.desk}":"${light.desk}"})()`;
+// Runs before first paint, so neither the wrong theme nor the desktop behind the
+// startup screen ever flashes. Startup plays once per visit, on the front page only.
+const themeScript = `(()=>{let t;try{t=localStorage.getItem("theme")}catch{}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";const d=document.documentElement;d.dataset.theme=t;d.classList.add("js");document.querySelector('meta[name="theme-color"]').content=t==="dark"?"${dark.desk}":"${light.desk}";try{if(location.pathname==="/"&&!location.hash&&!sessionStorage.getItem("booted")&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!(history.state&&history.state.wins&&history.state.wins.length))d.classList.add("boot");sessionStorage.setItem("booted","1")}catch{}})()`;
 const assets = {
   css: await save("site", "css", style.outputFiles[0].text),
   js: await save("site", "js", js.outputFiles[0].text),

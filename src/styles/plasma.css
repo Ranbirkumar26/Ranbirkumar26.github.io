@@ -26,7 +26,7 @@
   .launcher>summary::-webkit-details-marker{display:none}
   .launcher>summary .ballmark{width:1.75rem;height:1.75rem}
   .launcher[open]>summary,.launcher>summary:hover{background:var(--hover);box-shadow:inset 0 2px 0 #3DAEE9}
-  .kick{position:absolute;left:.375rem;bottom:calc(100% + .5rem);width:27rem;border:1px solid #B9BFC3;border-radius:6px;background:var(--win);box-shadow:0 8px 30px rgb(35 45 55/.32)}
+  .kick{position:absolute;left:.375rem;bottom:calc(100% + .5rem);width:34rem;border:1px solid #B9BFC3;border-radius:6px;background:var(--win);box-shadow:0 8px 30px rgb(35 45 55/.32)}
   .kick-head{display:flex;align-items:center;gap:.75rem;padding:.875rem 1rem;border-bottom:1px solid var(--line);background:var(--raised);border-radius:6px 6px 0 0}
   .kick-head .ballmark{width:2.5rem;height:2.5rem}
   .kick-head strong,.kick-head span{display:block}
@@ -37,7 +37,7 @@
   .kick :is(.kick-apps a,.kick-foot a,.kick-foot button):is(:hover,:focus-visible){background:var(--hover);border-color:var(--hover-line);outline:none}
   .kick-foot{display:flex;gap:.25rem;padding:.4rem .625rem;border-top:1px solid var(--line);background:var(--raised);border-radius:0 0 6px 6px}
   .kick-foot :is(a,button){display:flex;align-items:center;gap:.4rem;min-height:2rem;padding:0 .625rem;border:1px solid transparent;border-radius:3px;background:none;font-size:.8125rem;text-decoration:none}
-  .kick-foot button{margin-left:auto}
+  .kick-foot [data-saver]{margin-left:auto}
   .tasks{flex:1;display:flex;gap:2px;min-width:0}
   .task{display:flex;align-items:center;gap:.5rem;min-width:0;max-width:12.5rem;padding:0 .875rem 0 .625rem;font-size:.8125rem;text-decoration:none}
   .task span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

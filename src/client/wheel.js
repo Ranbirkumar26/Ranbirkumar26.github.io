@@ -3,18 +3,21 @@
 import { $, $$ } from "./dom.js";
 import { go } from "./windows.js";
 
+export let active = null; // the shot being pointed at
+export let select = () => {};
+
 export function initWheel() {
   const wheel = $("#wheel");
   const svg = $("svg", wheel), readout = $("#readout");
   const shots = $$(".shot", wheel);
   const parts = $$(".sector, .arc text", wheel);
-  let active = null;
-  const select = (shot) => {
-    if (!shot || shot === active) return;
+  select = (shot) => {
+    if (shot === active) return;
     active?.classList.remove("on");
     active = shot;
+    for (const el of parts) el.classList.toggle("on", el.dataset.field === shot?.dataset.field);
+    if (!shot) return;
     shot.classList.add("on");
-    for (const el of parts) el.classList.toggle("on", el.dataset.field === shot.dataset.field);
     readout.href = shot.getAttribute("href");
     $("strong", readout).textContent = shot.dataset.name;
     $("span", readout).textContent = shot.dataset.line;
@@ -27,7 +30,8 @@ export function initWheel() {
     const gap = (s) => { const d = Math.abs(s.dataset.deg - deg); return Math.min(d, 360 - d); };
     return shots.reduce((a, b2) => (gap(b2) < gap(a) ? b2 : a));
   };
-  svg.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") select(nearest(e)); });
+  const point = (e) => { const shot = nearest(e); if (shot) select(shot); };
+  svg.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") point(e); });
   svg.addEventListener("click", (e) => {
     // Enter on a focused shot has no position; the link itself is right.
     if (!e.detail) return;

@@ -1,0 +1,98 @@
+/* What moves by itself: startup, screensaver, loading and achievement cards. */
+
+/* Startup. The page is ready underneath; this only ever covers it briefly. */
+.startup{position:fixed;inset:0;z-index:90;display:none;align-content:center;justify-items:center;gap:1.75rem;cursor:default}
+.boot .startup{display:grid;animation:boot-out .3s 1.25s ease-in both}
+.startup.skipped{display:grid;opacity:0;transition:opacity .15s}
+.boot-mark{display:grid;place-items:center}
+.boot-mark .ballmark{width:5rem;height:5rem}
+.startup p{min-height:1.55em;padding:0 1.5rem;text-align:center;font-size:.9375rem}
+.boot .flight{animation-delay:calc(1.3s + var(--i)*35ms)}
+@keyframes boot-out{to{opacity:0;visibility:hidden}}
+@keyframes boot-fill{from{transform:scaleX(0)}}
+@keyframes turn{to{rotate:360deg}}
+
+/* Screensaver */
+.stage>*{transition:translate .25s,scale .25s}
+.saver-view{position:fixed;inset:0;z-index:60;visibility:hidden;opacity:0;touch-action:none;cursor:none;background:linear-gradient(90deg,var(--desk) 10%,color-mix(in srgb,var(--desk) 75%,transparent) 27%,transparent 39%)}
+.saver{
+  .saver-view{visibility:visible;opacity:1;transition:opacity 1s .3s}
+  .desk .stage{opacity:1}
+  .stage>*{translate:var(--dx) calc(var(--dy) - 1rem);scale:var(--grow);transition-duration:1.4s;transition-timing-function:cubic-bezier(.3,0,.1,1)}
+  :is(.menubar,.dock,.panel,.icons,.windows,.notes,.desk .welcome,.desk .readout){visibility:hidden;opacity:0;transition:opacity .5s,visibility .5s}
+  .shot{opacity:0}
+  .shot.hit{opacity:.5}
+  .shot.on{opacity:1}
+  .trail,.ball-end{transition:none}
+}
+.shot{transition:opacity .5s}
+.s-now{position:absolute;left:clamp(1.5rem,5vw,5rem);top:50%;translate:0 -50%;width:min(34vw,34rem)}
+.s-kind{color:var(--accent);font-size:1.125rem;font-weight:650}
+.s-name{margin:.5rem 0 1rem;font:850 clamp(3.5rem,7.2vw,7.5rem)/.86 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.s-line{max-width:26rem;font-size:clamp(1.0625rem,1.5vw,1.375rem);line-height:1.4}
+.s-foot{position:absolute;left:clamp(1.5rem,5vw,5rem);bottom:2.25rem;display:flex;align-items:baseline;gap:.75rem;color:var(--desk-text);font-size:.875rem}
+.saver-view .s-foot .clock{display:block;padding:0;font-size:inherit}
+.saver-view .clock span{font-size:inherit;margin:0}
+@media (max-aspect-ratio:115/100){
+  .saver-view{background:linear-gradient(0deg,var(--desk) 28%,transparent 48%)}
+  .s-now{top:auto;bottom:6.5rem;translate:none;width:auto;right:1.5rem}
+}
+
+/* A window whose page is still on its way */
+.waiting .pane-host{position:relative;overflow:hidden}
+.waiting b{display:block;height:1rem;margin-bottom:1rem;border-radius:var(--r-control);background:var(--raised);animation:breathe 1.2s ease-in-out infinite alternate}
+.waiting b:nth-of-type(1){width:44%;height:2.75rem;margin-bottom:1.75rem}
+.waiting b:nth-of-type(2){width:88%}.waiting b:nth-of-type(3){width:80%}.waiting b:nth-of-type(4){width:60%}
+.load{position:absolute;inset:0 0 auto;height:2px;overflow:hidden}
+.load::after{content:"";display:block;width:35%;height:100%;background:var(--accent);animation:run 1.1s ease-in-out infinite}
+@keyframes breathe{to{opacity:.45}}
+@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+
+/* Achievement cards */
+.notes{position:fixed;z-index:25;width:min(23rem,100vw - 2rem);pointer-events:none}
+.note{pointer-events:auto;color:var(--ink)}
+.note a{display:flex;gap:.75rem;padding:.75rem 2.5rem .25rem .75rem;text-decoration:none}
+.note .tile{--s:2.25rem}
+.note-words{display:grid;gap:.1rem;font-size:.8125rem;line-height:1.4}
+.note-kind{font-size:.9375rem}
+.note-title{font-weight:600}
+.note-text{color:var(--muted)}
+.note-acts{display:flex;justify-content:flex-end;padding:0 .5rem .5rem}
+.note-acts button{border:0;border-radius:var(--r-control);background:none}
+.note-off{min-height:1.75rem;padding:0 .625rem;color:var(--muted);font-size:.8125rem}
+.note-acts button:hover{background:var(--hover);color:var(--ink)}
+.note-close{position:absolute;right:.375rem;top:.375rem;display:grid;place-items:center;width:1.75rem;height:1.75rem;padding:0}
+.note-close .g{width:.875rem;height:.875rem}
+.bell[aria-pressed="true"] .is-off,.bell[aria-pressed="false"] .is-on{display:none}
+.bell[aria-pressed="false"]{opacity:.7}
+html:not(.js) :is([data-saver],[data-restart],.bell){display:none}
+
+:root[data-theme="dark"]{
+  .startup{background:#000;color:#A9AFBB}
+  .startup i{width:12.5rem;height:4px;border-radius:2px;background:rgb(255 255 255/.18);overflow:hidden}
+  .startup i::after{content:"";display:block;height:100%;border-radius:2px;background:#fff;transform-origin:0 50%;animation:boot-fill 1.15s cubic-bezier(.5,.1,.3,1) both}
+  .shot.on .ball-end{filter:drop-shadow(0 0 7px rgb(255 235 200/.85))}
+  /* Low on the right it covers neither the icons nor the wheel. */
+  .notes{right:1rem;bottom:6.25rem}
+  .note{border:1px solid rgb(255 255 255/.16);border-radius:16px;background:rgb(40 43 53/.97);box-shadow:0 14px 40px rgb(0 0 0/.5);animation:note-side .42s cubic-bezier(.2,1.05,.3,1)}
+}
+:root[data-theme="light"]{
+  .startup{background:linear-gradient(180deg,#FCFCFC,#D5E8EC);color:#3C464C}
+  .boot-mark::after{content:"";grid-area:1/1;width:7.5rem;height:7.5rem;border:3px solid rgb(27 106 156/.18);border-top-color:#1B6A9C;border-radius:50%;animation:turn .8s linear infinite}
+  .boot-mark .ballmark{grid-area:1/1}
+  .startup i{display:none}
+  .shot.on .ball-end{filter:drop-shadow(0 4px 3px rgb(20 40 30/.5))}
+  .notes{right:.75rem;bottom:3.625rem}
+  .note{border:1px solid #A9B1B6;border-radius:4px;background:var(--win);box-shadow:0 6px 22px rgb(35 45 55/.3);animation:note-up .2s ease-out}
+}
+@keyframes note-side{from{opacity:0;transform:translateX(3rem)}}
+@keyframes note-up{from{opacity:0;transform:translateY(12px)}}
+/* On a small desk the card keeps to its headline, clear of the buttons. */
+@media (max-width:1200px),(max-height:780px){
+  .note-text{display:none}
+  .note a{padding-bottom:.75rem}
+  .note a{padding-right:7rem}
+  .note-acts{position:absolute;right:.375rem;top:.375rem;flex-direction:row-reverse;padding:0}
+  .note-close{position:static}
+}
+@media (max-height:780px){:root[data-theme="dark"] .notes{right:8rem}}

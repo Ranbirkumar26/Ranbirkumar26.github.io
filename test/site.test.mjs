@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { light, dark, pairs } from "../src/tokens.mjs";
 import { projects, fields } from "../content/projects.mjs";
-import { roles, profile, skillGroups, awards, papers, certifications } from "../content/profile.mjs";
+import { roles, profile, skillGroups, awards, papers, patent, certifications } from "../content/profile.mjs";
 import { apps, legacy } from "../src/apps.mjs";
 import { morning } from "../src/wallpapers.mjs";
 
@@ -159,5 +159,19 @@ test("both themes meet WCAG AA", () => {
 test("desktop text is readable on every facet of the light wallpaper", () => {
   for (const facet of new Set(morning().match(/#[0-9a-f]{6}/g))) {
     for (const f of ["ink", "desk-text"]) assert.ok(contrast(light[f], facet) >= 4.5, `${f} on ${facet} is ${contrast(light[f], facet).toFixed(2)}`);
+  }
+});
+
+test("achievement cards say only what content/ says, and link to it", () => {
+  const { facts } = JSON.parse(html["index.html"].match(/id="os-data">(.*?)<\/script>/)[1]);
+  assert.ok(facts.length >= awards.length);
+  for (const f of facts) {
+    const from = [...awards, ...papers, patent].find((x) => x.title === f.title);
+    assert.ok(from, f.title);
+    assert.equal(f.text, from.text);
+    assert.equal(f.kind, from.rank || from.status);
+    assert.doesNotMatch(f.kind, /review|submitted/i, "only finished results are achievements");
+    const [path, id] = f.url.split("#");
+    assert.ok(html[`${path.slice(1)}index.html`].includes(`id="${id}"`), f.url);
   }
 });

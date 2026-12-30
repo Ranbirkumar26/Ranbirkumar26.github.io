@@ -1,6 +1,8 @@
 import { esc } from "./util.mjs";
 import { glyph } from "./icons.mjs";
 
+export const projectSize = [900, 620];
+
 // One window. The same markup is a finished page when opened directly and a
 // draggable window when the desktop script picks it up. The close button is a
 // real link to the desktop, so it works before (or without) any script.
