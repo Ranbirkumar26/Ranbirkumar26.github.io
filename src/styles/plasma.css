@@ -1,0 +1,88 @@
+/* Light desktop: a bright morning, solid surfaces, a taskbar and a launcher. */
+:root[data-theme="light"]{
+  --ui:"Noto Sans","UI Fallback",system-ui,sans-serif;
+  --bottom:2.875rem;--r-control:3px;--r-bubble:5px;--open:.18s ease-out;
+  --quiet:#FCFCFC;--hover:rgb(61 174 233/.16);--hover-line:rgb(61 174 233/.7);--input:#FFFFFF;
+  --page:#FFFFFF;--page-line:#A9B1B6;
+  --k-agents:#B3213F;--k-ai:#6A3FB5;--k-ml:#1C6440;--k-dl:#A85A06;--k-web:#1B6A9C;--k-robotics:#156876;--k-applied:#8F3F14;
+
+  .wallpaper{background:var(--desk) var(--wall) center/cover}
+  .welcome{right:clamp(1.25rem,2.6vw,2.5rem)}
+  .readout{border:1px solid rgb(35 38 41/.18);border-radius:4px;background:rgb(252 252 252/.86)}
+  .icons{left:.75rem}
+  .icon{border-radius:4px}
+  .icon:is(:hover,:focus-visible){background:rgb(61 174 233/.24);border-color:rgb(61 174 233/.8)}
+
+  .tile{border-radius:11%;background:linear-gradient(180deg,var(--c1),color-mix(in srgb,var(--c1) 45%,var(--c2)));box-shadow:0 2px 0 var(--c2),0 3px 3px rgb(35 45 55/.28);overflow:hidden}
+  .tile::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 50%,rgb(0 0 0/.09) 50%)}
+  .tile .g{position:relative;stroke-width:1.900}
+  .f-back{fill:#2179AE}.f-front{fill:#3DAEE9}
+  .folder .g{color:#0E4A70}
+  .doc svg:first-child{filter:drop-shadow(0 1px 1px rgb(35 45 55/.25))}
+
+  .panel{position:fixed;inset:auto 0 0;z-index:30;display:flex;align-items:stretch;gap:.25rem;height:2.875rem;background:var(--raised);border-top:1px solid #B9BFC3;box-shadow:0 -1px 6px rgb(35 45 55/.12)}
+  .launcher{position:relative;display:grid}
+  .launcher>summary{display:grid;place-items:center;width:3.25rem;height:2.8125rem;list-style:none;cursor:pointer}
+  .launcher>summary::-webkit-details-marker{display:none}
+  .launcher>summary .ballmark{width:1.75rem;height:1.75rem}
+  .launcher[open]>summary,.launcher>summary:hover{background:var(--hover);box-shadow:inset 0 2px 0 #3DAEE9}
+  .kick{position:absolute;left:.375rem;bottom:calc(100% + .5rem);width:27rem;border:1px solid #B9BFC3;border-radius:6px;background:var(--win);box-shadow:0 8px 30px rgb(35 45 55/.32)}
+  .kick-head{display:flex;align-items:center;gap:.75rem;padding:.875rem 1rem;border-bottom:1px solid var(--line);background:var(--raised);border-radius:6px 6px 0 0}
+  .kick-head .ballmark{width:2.5rem;height:2.5rem}
+  .kick-head strong,.kick-head span{display:block}
+  .kick-head span{color:var(--muted);font-size:.8125rem}
+  .kick-apps{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;padding:.625rem}
+  .kick-apps a{display:grid;justify-items:center;gap:.4rem;padding:.75rem .25rem .625rem;border:1px solid transparent;border-radius:4px;font-size:.8125rem;text-decoration:none}
+  .kick-apps .tile{--s:2.75rem}
+  .kick :is(.kick-apps a,.kick-foot a,.kick-foot button):is(:hover,:focus-visible){background:var(--hover);border-color:var(--hover-line);outline:none}
+  .kick-foot{display:flex;gap:.25rem;padding:.4rem .625rem;border-top:1px solid var(--line);background:var(--raised);border-radius:0 0 6px 6px}
+  .kick-foot :is(a,button){display:flex;align-items:center;gap:.4rem;min-height:2rem;padding:0 .625rem;border:1px solid transparent;border-radius:3px;background:none;font-size:.8125rem;text-decoration:none}
+  .kick-foot button{margin-left:auto}
+  .tasks{flex:1;display:flex;gap:2px;min-width:0}
+  .task{display:flex;align-items:center;gap:.5rem;min-width:0;max-width:12.5rem;padding:0 .875rem 0 .625rem;font-size:.8125rem;text-decoration:none}
+  .task span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .task :is(.tile,.folder,.doc){--s:1.625rem}
+  .task:hover{background:var(--hover)}
+  .task.on{background:rgb(61 174 233/.2);box-shadow:inset 0 2px 0 #3DAEE9}
+  .tray{display:flex;align-items:stretch}
+  .tray-item{display:grid;place-items:center;width:2.5rem;border:0;background:none}
+  .tray-item:hover{background:var(--hover)}
+  .clock{display:grid;align-content:center;justify-items:center;padding:0 .75rem;font-size:.75rem;line-height:1.25;font-variant-numeric:tabular-nums}
+  .clock span:last-child{order:-1;font-size:.875rem}
+  .show-desk{width:.625rem;border-left:1px solid var(--line)}
+  .show-desk:hover{background:#3DAEE9}
+
+  .win{grid-template:2rem auto minmax(0,1fr)/minmax(0,1fr);border:1px solid #A9B1B6;border-radius:6px 6px 0 0;box-shadow:0 10px 32px rgb(35 45 55/.34),0 2px 6px rgb(35 45 55/.18)}
+  .bar{position:relative;justify-content:center;border-radius:5px 5px 0 0;background:#DEE3E6}
+  .bar-title{padding:0 7rem;font-weight:500;font-size:.8125rem}
+  .ctl{position:absolute;right:.3125rem;gap:.125rem}
+  .c{width:1.625rem;height:1.625rem;border-radius:50%}
+  .c .g{width:.875rem;height:.875rem}
+  .min{order:1}.max{order:2}.close{order:3}
+  .c:hover{background:#C5CDD2;color:var(--ink)}
+  .close:hover{background:#C9333F;color:#fff}
+  .tools{padding:.3125rem .5rem;border-bottom:1px solid var(--line);background:var(--raised)}
+  .bar:has(+.tools:empty){border-bottom:1px solid var(--line)}
+  .win-body{grid-row:3}
+  .side{background:var(--raised);border-right:1px solid var(--line)}
+  .seg{display:flex;align-self:stretch;margin:0 0 -.375rem}
+  .seg a{display:grid;place-items:center;padding:.3rem .95rem;border:1px solid transparent;border-bottom:0;border-radius:3px 3px 0 0;font-size:.8125rem;text-decoration:none;white-space:nowrap}
+  .seg a:not(.on):hover{background:rgb(61 174 233/.14)}
+  .seg .on{border-color:var(--line);background:var(--win);box-shadow:inset 0 2px 0 #3DAEE9}
+  .to-folder{min-height:1.875rem;padding:0 .75rem 0 .4rem;border:1px solid transparent;border-radius:3px;font-weight:400;font-size:.8125rem}
+  .to-folder:hover{background:var(--hover);border-color:var(--hover-line)}
+  .view button{width:2.25rem;height:1.875rem;border:1px solid transparent;border-radius:3px}
+  .view button:hover{border-color:var(--hover-line)}
+  .view [aria-pressed="true"]{background:#CDD5D9;border-color:#A9B1B6}
+  [data-filter] a{border-radius:3px}
+  [data-filter] a:hover{background:var(--hover)}
+  [data-filter] .on{background:rgb(61 174 233/.32)}
+  .mailbox a{border-radius:3px}
+  .mailbox a:hover{background:var(--hover)}
+  .mailbox .on{background:rgb(61 174 233/.32)}
+  .mailbox .on small{color:#3C464C}
+  .cabinet li,.shelf li,.result,.skills{border-radius:4px}
+  .about img,.shot-img img{border-radius:3px}
+}
+:root[data-theme="light"] .win{animation-name:glide}
+@keyframes glide{from{opacity:0;transform:translateY(10px)}}

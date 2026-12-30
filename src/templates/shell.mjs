@@ -1,0 +1,58 @@
+// Everything around the windows. Both desktops share this HTML; mac.css shows
+// the menu bar and dock, plasma.css shows the panel and launcher.
+import * as p from "../../content/profile.mjs";
+import { apps } from "../apps.mjs";
+import { esc, ext } from "./util.mjs";
+import { appTile, ball, file, glyph, iconFor, linkTile } from "./icons.mjs";
+import { wheel } from "./wheel.mjs";
+
+const c = p.profile;
+const menu = (label, items, cls = "") => `<details class="menu ${cls}" name="menubar"><summary>${label}</summary><div class="menu-list">${items.join("")}</div></details>`;
+const item = (href, text, attrs = "") => `<a href="${href}"${attrs ? ` ${attrs}` : ""}>${text}</a>`;
+const themeButton = (cls) => `<button class="${cls}" type="button" data-theme-toggle aria-label="Switch desktop">${glyph("moon", "g to-dark")}${glyph("sun", "g to-light")}</button>`;
+const clock = `<time class="clock" data-clock></time>`;
+
+function menubar(title) {
+  return `<header class="menubar" aria-label="Menu bar"><div class="menus">
+${menu(`${ball}<span class="sr">Ranbir Kumar</span>`, [item("/about/", "About Ranbir"), item(`/${c.resume}`, "Open resume", ext), `<hr>`, `<button type="button" data-theme-toggle>Switch to the light desktop</button>`], "menu-ball")}
+<strong class="front" data-front>${esc(title)}</strong>
+${menu("Go", apps.map((a) => item(a.url, `${glyph(a.icon)}${esc(a.name)}`)))}
+${menu("Window", [item("/", "Show desktop")])}
+${menu("Help", [item("/ask/", "Ask a question"), item("/contact/", "Get in touch"), `<hr>`, item(c.github, `${glyph("github")}GitHub`, ext), item(c.linkedin, `${glyph("linkedin")}LinkedIn`, ext)])}
+</div><div class="status">${themeButton("stat")}${clock}</div></header>`;
+}
+
+function dock(open) {
+  const link = (href, tile, name, attrs) => `<a class="dock-item" href="${href}" ${attrs}>${tile}<span class="dock-name">${name}</span></a>`;
+  return `<nav class="dock" aria-label="Dock"><div class="dock-bar">${apps.map((a) => link(a.url, appTile(a), a.name, `data-app="${a.id}"${open === a.id ? ` data-open` : ""}`)).join("")}<span class="dock-rule"></span>${link(c.github, linkTile("github"), "GitHub", ext)}${link(c.linkedin, linkTile("linkedin"), "LinkedIn", ext)}</div></nav>`;
+}
+
+function panel(open) {
+  const task = open ? `<a class="task on" href="${open.url}" data-task="${open.id}">${open.icon}<span>${esc(open.title)}</span></a>` : "";
+  return `<footer class="panel" aria-label="Panel">
+<details class="launcher" name="menubar"><summary aria-label="Applications">${ball}</summary><div class="kick"><div class="kick-head">${ball}<p><strong>${esc(c.name)}</strong><span>${esc(c.availability)}</span></p></div><div class="kick-apps">${apps.map((a) => `<a href="${a.url}">${appTile(a)}<span>${esc(a.name)}</span></a>`).join("")}</div><div class="kick-foot"><a href="${c.github}" ${ext}>${glyph("github")}GitHub</a><a href="${c.linkedin}" ${ext}>${glyph("linkedin")}LinkedIn</a><button type="button" data-theme-toggle>${glyph("moon")}Dark desktop</button></div></div></details>
+<nav class="tasks" aria-label="Open windows" data-tasks>${task}</nav>
+<div class="tray">${themeButton("tray-item")}${clock}<a class="show-desk" href="/" aria-label="Show desktop"></a></div></footer>`;
+}
+
+function welcome(isHome) {
+  const [name, line] = isHome ? ["h1", "p"] : ["p", "p"];
+  return `<section class="welcome" aria-label="Welcome"><${name} class="w-name">${esc(c.name)}</${name}><${line} class="w-line">${esc(c.headline)}</${line}><p class="w-intro">${esc(c.intro)}</p><p class="w-actions"><a class="btn" href="/projects/">See the work</a><a class="btn btn-quiet" href="/${c.resume}" ${ext}>Resume</a></p></section>`;
+}
+
+const icons = `<nav class="icons" aria-label="Desktop">${apps.filter((a) => a.desktop).map((a) => `<a class="icon" href="${a.url}">${iconFor(a)}<span>${esc(a.name)}</span></a>`).join("")}<a class="icon" href="/${c.resume}" ${ext}>${file("pdf", "page")}<span>Resume.pdf</span></a></nav>`;
+
+export function shell({ window = "", open }) {
+  return `<div class="os">
+<div class="wallpaper" aria-hidden="true"></div>
+${menubar(open?.title || "Desktop")}
+<main class="desk" id="main" tabindex="-1"${window ? " data-busy" : ""}>
+${welcome(!window)}
+<div class="stage"><div class="stands" aria-hidden="true"></div>${wheel()}</div>
+${icons}
+<div class="windows" id="windows">${window}</div>
+</main>
+${dock(open?.app)}
+${panel(open)}
+</div>`;
+}
